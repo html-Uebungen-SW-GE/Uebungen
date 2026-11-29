@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erörterungswerkstatt: Schulden in der Krise – Keynes oder Hayek?</title>
+<style>
+  :root { --blau:#1F4E79; --hell:#EAF2FA; --gruen:#1E7B3A; --rot:#B3261E; --gelb:#FFE082; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; background:#F7F9FC; color:#1b1b1b; line-height:1.45; }
+  header { background:var(--blau); color:#fff; padding:16px 24px; }
+  header h1 { margin:0; font-size:1.4rem; } header p { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+  .punkte { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #dde3ea; padding:8px 24px; font-weight:700; color:var(--blau); }
+  main { max-width:980px; margin:0 auto; padding:18px 16px 10px; }
+  section.station { background:#fff; border:1px solid #dde3ea; border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  h2 { font-size:1.1rem; color:var(--blau); margin:0 0 6px; }
+  .auftrag { background:var(--hell); border-radius:8px; padding:8px 12px; font-size:.95rem; margin-bottom:12px; }
+  .karte { border:1px solid #d5dde6; border-radius:10px; padding:10px 12px; margin-bottom:10px; background:#fcfdff; }
+  .karte .kopf { font-weight:700; color:var(--blau); margin-bottom:2px; }
+  .karte .text { font-size:.95rem; }
+  .wahl { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .wahl button { font:inherit; font-size:.92rem; padding:6px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; text-align:left; }
+  .wahl button:hover:not(:disabled) { background:#eef4fa; }
+  .wahl button:disabled { cursor:default; opacity:.75; }
+  .wahl button.ok { background:#E5F4EA; border-color:var(--gruen); color:var(--gruen); opacity:1; font-weight:600; }
+  .wahl button.no { background:#FBEAEA; border-color:var(--rot); color:var(--rot); opacity:1; font-weight:600; }
+  .wahl button.loes { border:2px dashed var(--gruen); opacity:1; }
+  .fb { font-size:.88rem; margin-top:6px; padding:6px 10px; border-radius:6px; background:#F4F6F8; display:none; }
+  .fb.zeigen { display:block; }
+  .arg { margin-bottom:16px; } .arg h3 { font-size:1rem; margin:6px 0 8px; }
+  .row { display:grid; grid-template-columns:1fr 190px; gap:10px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+  .row select { font:inherit; padding:5px; border-radius:6px; border:1px solid #9fb3c8; }
+  .row.right { background:#E5F4EA; border-color:#7cc38f; } .row.wrong { background:#FBEAEA; border-color:#ec9a93; }
+  @media (max-width:640px) { .row { grid-template-columns:1fr; } }
+  .btn { font:inherit; font-weight:700; background:var(--blau); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer; margin-top:6px; }
+  .btn:disabled { background:#8aa3bb; cursor:default; }
+  .tim { background:#FBFBF7; border:1px solid #ccc; border-radius:8px; padding:10px 14px; font-family:Georgia, serif; font-size:.95rem; margin-bottom:12px; }
+  textarea { width:100%; min-height:150px; font:inherit; padding:10px; border-radius:8px; border:1px solid #9fb3c8; }
+  .bausteine { font-size:.88rem; color:#444; margin:6px 0 8px; }
+  .bausteine span { display:inline-block; background:#FFF6D6; border:1px solid #ecd58a; border-radius:6px; padding:2px 8px; margin:3px 4px 0 0; }
+  .methode { font-size:.9rem; } .methode td, .methode th { border:1px solid #d5dde6; padding:5px 8px; text-align:left; vertical-align:top; } .methode table { border-collapse:collapse; width:100%; } .methode th { background:var(--hell); }
+  details { margin-bottom:12px; } summary { cursor:pointer; color:var(--blau); font-weight:600; }
+  footer { max-width:980px; margin:0 auto; padding:0 16px; font-size:.8rem; color:#666; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Erörterungswerkstatt: Schulden in der Krise – Keynes oder Hayek?</h1>
+  <p>Q1 Sozialwissenschaften · Streitfrage: „Sollte der Staat in einer Wirtschaftskrise mit neuen Schulden gegensteuern?“</p>
+</header>
+<div class="punkte">Punkte: <span id="pkt">0 / 33</span></div>
+<main>
+<details>
+  <summary>Methodenkasten: So baust du ein Argument auf</summary>
+  <div class="methode"><table>
+    <tr><th>Baustein</th><th>Was gehört hinein?</th></tr>
+    <tr><td>These</td><td>Die Behauptung, die du belegen willst – sachlich, ohne „ich finde“.</td></tr>
+    <tr><td>Begründung</td><td>Warum stimmt die These? Wirkungskette erklären (wenn …, dann …, weil …).</td></tr>
+    <tr><td>Beleg</td><td>Zahl, Material oder Theorie mit Angabe.</td></tr>
+    <tr><td>Beispiel</td><td>Ein konkreter Fall, der die Wirkung anschaulich macht.</td></tr>
+    <tr><td>Rückbezug</td><td>Was bedeutet das für die Streitfrage?</td></tr>
+  </table></div>
+</details>
+
+<section class="station" id="s1">
+  <h2>Station 1: Pro oder Contra?</h2>
+  <div class="auftrag">Die Karten bilden sechs Gegensatzpaare. In jedem Paar argumentiert eine Karte <b>keynesianisch</b> (Pro: Der Staat stabilisiert die Nachfrage) und eine <b>angebotsorientiert im Sinne Hayeks</b> (Contra: Der Markt steuert besser, Eingriffe stören). Ordne jede Karte zu.</div>
+  <div id="s1liste"></div>
+</section>
+
+<section class="station" id="s2">
+  <h2>Station 2: Argument-Baukasten</h2>
+  <div class="auftrag">Die Sätze zweier Argumente sind durcheinandergeraten. Bestimme für jeden Satz, welcher Baustein er ist. Prüfe danach mit dem Knopf.<br><small>Tipp: Achte auf Signalwörter – <i>denn</i> (Begründung), <i>laut</i> (Beleg), <i>so etwa</i> (Beispiel), <i>für die Streitfrage</i> (Rückbezug).</small></div>
+  <div id="s2liste"></div>
+  <button class="btn" id="s2btn" type="button">Bausteine prüfen</button>
+  <p class="fb" id="s2fb"></p>
+</section>
+
+<section class="station" id="s3">
+  <h2>Station 3: Fehlerdetektiv</h2>
+  <div class="auftrag">Tim hat einen Absatz für seine Erörterung geschrieben. Bestimme für jeden Satz die wichtigste Schwäche.</div>
+  <div class="tim" id="timtext"></div>
+  <div id="s3liste"></div>
+</section>
+
+<section class="station" id="s4">
+  <h2>Station 4: Entkräften</h2>
+  <div class="auftrag">In einer Erörterung reicht es nicht, Gegenargumente aufzuzählen – du musst sie entkräften. Wähle jeweils die überzeugendste Entgegnung.</div>
+  <div id="s4liste"></div>
+</section>
+
+<section class="station" id="s5">
+  <h2>Station 5: Den Schluss bauen</h2>
+  <div class="auftrag">Welcher Schluss erfüllt die Anforderungen an eine Erörterung am besten? Schreibe danach deinen eigenen Schluss.</div>
+  <div id="s5liste"></div>
+  <h3 style="font-size:1rem;margin:14px 0 4px">Dein eigener Schluss</h3>
+  <div class="bausteine">Satzbausteine: <span>Für … spricht vor allem, dass …</span><span>Dem lässt sich entgegenhalten, dass …</span><span>Legt man das Kriterium … zugrunde, so …</span><span>Insgesamt sollte der Staat …, sofern …</span></div>
+  <label for="schluss" style="font-size:.9rem;color:#444">Mein Schluss (mit Kriterium und begründetem Ergebnis):</label>
+  <textarea id="schluss" placeholder="Schreibe hier deinen Schluss …"></textarea>
+</section>
+</main>
+<footer><p>Zahlen nach: Deutscher Bundestag, Haushaltsgesetz 2027 (27.11.2026); Bundesregierung, Herbstprojektion 2026 (08.10.2026); Deutsche Bundesbank (2026). Stand: 29.11.2026.</p></footer>
+
+<script>
+(function(){
+var punkte = 0, MAX = 33;
+function setP(d){ punkte += d; document.getElementById("pkt").textContent = punkte + " / " + MAX; }
+function mischen(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+// Mehrfachauswahl-Karte: optionen = [[text, richtig(bool)], ...]
+function mcKarte(ziel, kopf, text, optionen, erkl){
+  var k = el("div", "karte");
+  if (kopf) k.appendChild(el("div", "kopf", kopf));
+  k.appendChild(el("div", "text", text));
+  var w = el("div", "wahl"), fb = el("div", "fb");
+  mischen(optionen).forEach(function(o){
+    var b = el("button", "", o[0]); b.type = "button"; b.dataset.r = o[1] ? "1" : "0";
+    b.addEventListener("click", function(){
+      var alle = w.querySelectorAll("button");
+      for (var i = 0; i < alle.length; i++) { alle[i].disabled = true; if (alle[i].dataset.r === "1" && alle[i] !== b) alle[i].classList.add("loes"); }
+      if (o[1]) { b.classList.add("ok"); setP(1); fb.innerHTML = "<b>Richtig.</b> " + erkl; }
+      else { b.classList.add("no"); fb.innerHTML = "<b>Nicht ganz.</b> " + erkl; }
+      fb.classList.add("zeigen");
+    });
+    w.appendChild(b);
+  });
+  k.appendChild(w); k.appendChild(fb); ziel.appendChild(k);
+}
+
+// Station 1
+var PAARE = [
+  ["Gegensatz: Woher kommt die Krise – und was hilft?",
+    ["Nachfragelücke schließen", "In einer Krise sparen Haushalte und Unternehmen. Spart dann auch noch der Staat, fehlt Nachfrage und der Abschwung verstärkt sich. Der Staat muss die fehlende Nachfrage ersetzen.", true, "Typisch keynesianisch: Die Krise entsteht durch fehlende Nachfrage (Sparparadoxon)."],
+    ["Die Krise als Bereinigung", "Eine Rezession ist die Folge von Fehlinvestitionen. In der Krise scheiden unrentable Unternehmen aus; Staatshilfen verzögern den Neuanfang.", false, "Hayek und die Österreichische Schule sehen die Krise als notwendige Korrektur."]],
+  ["Gegensatz: Was bewirken zusätzliche Staatsausgaben?",
+    ["Multiplikatoreffekt", "Ein Euro, den der Staat für eine Brücke ausgibt, wird zu Einkommen, das wieder ausgegeben wird – das BIP steigt um mehr als den eingesetzten Betrag.", true, "Der Multiplikator ist ein Kernargument von Keynes für schuldenfinanzierte Ausgaben."],
+    ["Verdrängung privater Investitionen", "Leiht sich der Staat viel Geld, steigen die Zinsen, private Investitionen werden teurer und unterbleiben – unter dem Strich entsteht kaum Wachstum.", false, "Crowding-out: Staatliche Kredite verdrängen private Investitionen."]],
+  ["Gegensatz: Was passiert mit den Preisen?",
+    ["Ungenutzte Kapazitäten", "In einer Rezession stehen Maschinen still und viele Menschen sind ohne Arbeit. Zusätzliche Nachfrage führt dann zu mehr Produktion, nicht zu höheren Preisen.", true, "Keynes: Solange Kapazitäten frei sind, wirkt Nachfrage auf die Produktion, nicht auf die Preise."],
+    ["Inflationsgefahr", "Zusätzliche staatliche Nachfrage trifft auf knappe Arbeitskräfte und knappes Material. Die Preise steigen statt der Produktion – für 2027 werden 3,0 % Inflation erwartet.", false, "Bei ausgelasteter Wirtschaft führt mehr Nachfrage vor allem zu Inflation."]],
+  ["Gegensatz: Wer steuert besser – Markt oder Staat?",
+    ["Der Markt hilft sich nicht schnell genug", "Ohne staatliches Eingreifen kann Arbeitslosigkeit jahrelang anhalten. Keynes spottete über das Warten auf die Selbstheilung: „Auf lange Sicht sind wir alle tot.“", true, "Keynes misstraute der schnellen Selbstheilung der Märkte."],
+    ["Der Staat weiß es nicht besser", "Kein Politiker kann wissen, wo Kapital am sinnvollsten eingesetzt ist; dieses Wissen steckt in den Preisen des Marktes.", false, "Das Wissensproblem ist Hayeks Kernargument gegen staatliche Steuerung."]],
+  ["Gegensatz: Was bedeuten Schulden für die Zukunft?",
+    ["Investitionen für morgen", "Marode Brücken, Schienen und Schulen bremsen die Wirtschaft. Mit Krediten bezahlte Investitionen nutzen auch künftigen Generationen.", true, "Spricht für Kredite, wenn sie in Investitionen fließen („goldene Regel“)."],
+    ["Wachsende Zinslast", "Für Zinsen gibt der Bund 2027 rund 42 Milliarden Euro aus – Geld, das für Bildung oder Entlastungen fehlt.", false, "Die Zinslast schränkt künftige Haushalte ein – ein zentrales Contra-Argument."]],
+  ["Gegensatz: Bleiben Schulden beherrschbar?",
+    ["Deutschland kann es sich leisten", "Mit 63,5 % des BIP ist die deutsche Staatsverschuldung im internationalen Vergleich niedrig.", true, "Spricht für Spielraum bei neuen Schulden – kein reines Keynes-Argument, aber eindeutig Pro."],
+    ["In guten Zeiten wird nicht gespart", "Keynes wollte, dass der Staat im Aufschwung Schulden zurückzahlt. In der Praxis geschieht das selten – die Schulden wachsen von Krise zu Krise.", false, "Dieses Argument greift Keynes’ eigene Regel an: Die Politik hält sie nicht ein."]]
+];
+var s1 = document.getElementById("s1liste");
+mischen(PAARE).forEach(function(pa){
+  var hd = el("h3", "", pa[0]); hd.style.cssText = "font-size:1rem;margin:14px 0 6px;color:#1F4E79";
+  s1.appendChild(hd);
+  mischen([pa[1], pa[2]]).forEach(function(k){
+    mcKarte(s1, k[0], k[1], [["Pro · eher keynesianisch", k[2]], ["Contra · eher Hayek", !k[2]]], k[3]);
+  });
+});
+
+// Station 2
+var BAU = ["These", "Begründung", "Beleg", "Beispiel", "Rückbezug"];
+var ARGS = [
+  { titel: "Argument A (Pro)", saetze: [
+    ["These", "Neue Schulden können eine Wirtschaftskrise abmildern."],
+    ["Begründung", "Denn wenn Haushalte und Unternehmen sparen, sinkt die Nachfrage; gibt der Staat dann mehr aus, erhalten Firmen weiter Aufträge und müssen niemanden entlassen."],
+    ["Beleg", "Laut Herbstprojektion 2026 der Bundesregierung tragen vor allem staatliche Investitionen das erwartete Wachstum von 1,3 % (M1)."],
+    ["Beispiel", "So stellt etwa eine Baufirma, die eine Schienenstrecke saniert, Arbeiter ein, die ihren Lohn im örtlichen Handel ausgeben."],
+    ["Rückbezug", "Für die Streitfrage bedeutet das: Der Staat sollte in einer Krise mit Krediten gegensteuern."]
+  ]},
+  { titel: "Argument B (Contra)", saetze: [
+    ["These", "Neue Schulden schränken die Handlungsfähigkeit künftiger Haushalte ein."],
+    ["Begründung", "Denn jeder Kredit muss verzinst werden; je höher die Schulden, desto mehr Geld fließt in Zinsen statt in andere Aufgaben."],
+    ["Beleg", "Laut Haushaltsentwurf 2027 gibt der Bund rund 42 Milliarden Euro allein für Zinsen aus (M1)."],
+    ["Beispiel", "So fehlt etwa das Geld, das für Zinsen ausgegeben wird, für die Sanierung von Schulen."],
+    ["Rückbezug", "Für die Streitfrage bedeutet das: Neue Schulden sind nur zu rechtfertigen, wenn ihr Nutzen die späteren Kosten übersteigt."]
+  ]}
+];
+var s2 = document.getElementById("s2liste"), s2rows = [];
+ARGS.forEach(function(a){
+  var box = el("div", "arg"); box.appendChild(el("h3", "", a.titel));
+  mischen(a.saetze).forEach(function(s){
+    var r = el("div", "row"); r.appendChild(el("span", "text", s[1]));
+    var sel = el("select"); sel.setAttribute("aria-label", "Baustein wählen");
+    sel.appendChild(el("option", "", "– Baustein wählen –")); sel.options[0].value = "";
+    mischen(BAU).forEach(function(b){ var o = el("option", "", b); o.value = b; sel.appendChild(o); });
+    r.appendChild(sel); r.dataset.l = s[0]; box.appendChild(r); s2rows.push(r);
+  });
+  s2.appendChild(box);
+});
+document.getElementById("s2btn").addEventListener("click", function(){
+  var fehlt = s2rows.some(function(r){ return !r.querySelector("select").value; });
+  var fb = document.getElementById("s2fb");
+  if (fehlt) { fb.innerHTML = "Bitte ordne zuerst jedem Satz einen Baustein zu."; fb.classList.add("zeigen"); return; }
+  var richtig = 0;
+  s2rows.forEach(function(r){
+    var sel = r.querySelector("select"), ok = sel.value === r.dataset.l;
+    r.classList.add(ok ? "right" : "wrong"); if (ok) richtig++; sel.disabled = true;
+    if (!ok) { var h = el("span", "", " → richtig: " + r.dataset.l); h.style.fontSize = ".85rem"; h.style.color = "#B3261E"; r.querySelector(".text").appendChild(h); }
+  });
+  setP(richtig); this.disabled = true;
+  fb.innerHTML = "<b>" + richtig + " von 10 richtig.</b> Merke: Die Begründung erklärt die Wirkungskette, der Beleg liefert Zahl oder Quelle, der Rückbezug führt zur Streitfrage zurück.";
+  fb.classList.add("zeigen");
+});
+
+// Station 3
+var TIM = [
+  ["(1) Ich finde, der Staat sollte in der Krise keine Schulden machen, weil Schulden einfach schlecht sind.", "Meinung statt These",
+    ["Falscher Vergleich", "Theorie falsch wiedergegeben", "Zahl als Beleg fehlt"],
+    "„Ich finde“ und „einfach schlecht“ sind eine persönliche Meinung mit Scheinbegründung. Besser: eine sachliche These mit echtem Grund."],
+  ["(2) Das weiß ja jeder von zu Hause: Wer mehr ausgibt, als er hat, ist irgendwann pleite.", "Falscher Vergleich",
+    ["Theorie falsch wiedergegeben", "Zahl als Beleg fehlt", "Ergebnis bleibt unklar"],
+    "Ein Staat ist kein Privathaushalt: Er existiert unbegrenzt, erhebt Steuern und kann Schulden immer wieder verlängern."],
+  ["(3) Außerdem hat Hayek gesagt, dass der Staat gar nichts kann.", "Theorie falsch wiedergegeben",
+    ["Falscher Vergleich", "Zahl als Beleg fehlt", "Ergebnis bleibt unklar"],
+    "Hayek argumentiert mit dem Wissensproblem: Der Staat kann nicht wissen, wo Kapital am besten eingesetzt ist. „Kann gar nichts“ verzerrt das."],
+  ["(4) Deshalb steigen dann die Zinsen und alles wird teurer.", "Wirkungskette fehlt",
+    ["Meinung statt These", "Falscher Vergleich", "Theorie falsch wiedergegeben"],
+    "Warum steigen die Zinsen? Es fehlt der Zusammenhang: Der Staat fragt mehr Kredit nach, Kapital wird knapper, Zinsen steigen, private Investitionen sinken."],
+  ["(5) Die Schulden sind ja jetzt schon total hoch.", "Zahl als Beleg fehlt",
+    ["Falscher Vergleich", "Theorie falsch wiedergegeben", "Ergebnis bleibt unklar"],
+    "Wie hoch? Eine Zahl wie 63,5 % des BIP oder 2,84 Billionen Euro (Ende 2025) macht die Aussage überprüfbar."],
+  ["(6) Also sollte man das lassen.", "Ergebnis bleibt unklar",
+    ["Falscher Vergleich", "Theorie falsch wiedergegeben", "Zahl als Beleg fehlt"],
+    "Der Rückbezug bleibt vage („das“, „man“) und nennt keine Bedingung. Besser: „Neue Schulden sind daher nur zu rechtfertigen, wenn …“"]
+];
+document.getElementById("timtext").innerHTML = TIM.map(function(t){ return t[0]; }).join(" ");
+var s3 = document.getElementById("s3liste");
+TIM.forEach(function(t){
+  var opts = t[2].map(function(f){ return [f, false]; });
+  opts.push([t[1], true]);
+  mcKarte(s3, "", t[0], opts, t[3]);
+});
+
+// Station 4
+var ENT = [
+  ["Gegenargument: „Neue Schulden heizen die Inflation an.“",
+    [["In einer Rezession stehen Maschinen still und Arbeitskräfte sind frei; zusätzliche Nachfrage erhöht dann eher die Produktion als die Preise.", true],
+     ["Die Preise steuert vor allem die Europäische Zentralbank mit ihren Zinsen; staatliche Schulden spielen für die Inflation deshalb keine Rolle.", false],
+     ["In den 1970er-Jahren lag die Inflation zeitweise mehr als doppelt so hoch; eine Rate von 3 % ist im Vergleich dazu also unproblematisch.", false]],
+    "Überzeugend ist, die Bedingung des Arguments anzugreifen: Inflation droht vor allem bei voller Auslastung – in der Krise ist das gerade nicht der Fall. Die Zentralbank-Antwort übertreibt („keine Rolle“), der Vergleich mit den 1970ern weicht dem Mechanismus aus."],
+  ["Argument: „Jeder Euro Staatsausgaben erzeugt durch den Multiplikator mehr als einen Euro Wachstum.“",
+    [["Nimmt der Staat dafür Kredite auf, können die Zinsen steigen und private Investitionen sinken; der Multiplikator fällt dann deutlich kleiner aus.", true],
+     ["Keynes entwickelte seine Theorie in den 1930er-Jahren; für eine moderne, weltweit vernetzte Wirtschaft kann sie deshalb heute nicht mehr gelten.", false],
+     ["Statt neue Schulden aufzunehmen, könnte der Staat auch die Steuern erhöhen und das Geld anschließend genauso für Brücken und Schienen ausgeben.", false]],
+    "Das Alter einer Theorie widerlegt sie nicht, und ein Gegenvorschlag ist noch keine Entkräftung. Überzeugend ist, eine Wirkung zu benennen, die den Effekt abschwächt (Crowding-out)."],
+  ["Gegenargument: „Die Zinslast von 42 Milliarden Euro belastet künftige Generationen.“",
+    [["Fließen die Kredite in Investitionen, die das Wachstum erhöhen, steigen auch die Steuereinnahmen; die Schuldenquote kann dann sogar sinken.", true],
+     ["Gemessen an den gesamten Staatsschulden von 2,84 Billionen Euro sind 42 Milliarden Euro Zinsen nur ein sehr kleiner und vernachlässigbarer Betrag.", false],
+     ["Die Zinsen fließen größtenteils an Banken und Sparer im Inland zurück; das Geld bleibt also im Land und ist deshalb gar keine echte Belastung.", false]],
+    "Der Vergleich von jährlichen Zinsen mit dem gesamten Schuldenstand ist schief; auch Zinsen an inländische Gläubiger fehlen im Haushalt für andere Aufgaben. Überzeugend ist, den Nutzen der Kredite gegen ihre Kosten zu stellen."],
+  ["Argument: „Kredite für Investitionen nutzen auch künftigen Generationen.“",
+    [["Nicht alle Kredite fließen in Investitionen; ein Teil kann laufende Ausgaben finanzieren, die künftigen Generationen keinen Nutzen bringen.", true],
+     ["Brücken und Schienen nutzen sich mit der Zeit ab und müssen später ohnehin wieder saniert werden; deshalb lohnen sich solche Investitionen kaum.", false],
+     ["Künftige Generationen werden wohl reicher sein als wir heute und können deshalb für ihre eigenen Projekte einfach selbst neue Schulden aufnehmen.", false]],
+    "Überzeugend ist, die Voraussetzung des Arguments zu prüfen: Es gilt nur, wenn das Geld tatsächlich investiert wird. Die anderen Antworten sind Behauptungen ohne tragfähige Begründung."]
+];
+var s4 = document.getElementById("s4liste");
+mischen(ENT).forEach(function(e){ mcKarte(s4, "", e[0], e[1], e[2]); });
+
+// Station 5
+var s5 = document.getElementById("s5liste");
+mcKarte(s5, "", "Welcher Schluss ist am besten?", [
+  ["Für neue Schulden spricht vor allem, dass sie fehlende Nachfrage ersetzen und Arbeitsplätze sichern; dagegen stehen Zinslast und Inflationsgefahr. Legt man das Kriterium der Wirksamkeit zugrunde, überwiegen in einer Rezession mit ungenutzten Kapazitäten die Vorteile. Der Staat sollte daher gegensteuern, sofern die Kredite befristet sind und in Investitionen fließen.", true],
+  ["Für neue Schulden sprechen der Multiplikator und notwendige Investitionen, dagegen die Zinslast und die Gefahr der Inflation. Beide Seiten haben also gute Argumente, und in der Wissenschaft gibt es dazu sehr unterschiedliche Meinungen. Letztlich muss das deshalb jeder für sich selbst entscheiden, denn eine eindeutige Antwort auf die Streitfrage ist nicht möglich.", false],
+  ["Keynes hat recht, denn der Staat muss in einer Krise helfen und die Arbeitsplätze der Menschen sichern. Hayeks Argumente über Verdrängung und Inflation überzeugen dagegen nicht, weil sie nur auf Theorie beruhen. Deshalb sollte der Staat in jeder Wirtschaftskrise so viele neue Schulden aufnehmen, wie nötig sind, um die Krise zu beenden.", false]
+], "Ein guter Schluss stellt die stärksten Argumente beider Seiten gegenüber, nennt ein Kriterium und kommt zu einem begründeten Ergebnis – gern mit Bedingungen. Der zweite Schluss weicht dem Urteil aus, der dritte wägt nicht ab und verwirft die Gegenseite pauschal.");
+})();
+</script>
+<!-- ===== Ergebnis speichern (Download für IServ, keine Datenübertragung) ===== -->
+<style>
+.esv{max-width:980px;margin:28px auto 40px;padding:16px 20px;border:2px dashed #1f4e79;border-radius:14px;background:#f4f8fc;font-family:Calibri,Arial,sans-serif;color:#17223b}
+.esv h3{margin:0 0 6px;font-size:1.15em}
+.esv p{margin:4px 0}
+.esv .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.esv input{font:inherit;padding:7px 10px;border:1px solid #9db8d2;border-radius:8px;min-width:12em}
+.esv button{font:inherit;font-weight:700;background:#1f4e79;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
+.esv small{color:#555}
+.esv .esv-msg{font-weight:700;color:#2e7d4f}
+@media (max-width:600px){.esv{margin:20px 12px}.esv input{min-width:0;width:100%}}
+</style>
+<div class="esv" id="esv">
+<h3>Ergebnis speichern</h3>
+<p>Wenn du fertig bist: Trage deinen Namen ein und speichere dein Ergebnis. Lade die Datei anschließend in IServ bei der Aufgabe hoch.</p>
+<div class="row2">
+<input type="text" id="esv-name" placeholder="Vorname Nachname" aria-label="Name">
+<input type="text" id="esv-kurs" placeholder="Klasse / Kurs" aria-label="Klasse oder Kurs">
+<button type="button" id="esv-btn">Ergebnis speichern</button>
+</div>
+<p class="esv-msg" id="esv-msg"></p>
+<small>Die Datei wird nur auf deinem Gerät gespeichert. Es werden keine Daten verschickt.</small>
+</div>
+<script>
+(function(){
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+function ctxText(el){var c=el.closest(".qq,.card,.karte,.szene,.ampel,.sort,.row,.station,.panel,.task,section,li");if(!c)return"";var q=c.querySelector("b,h3,h4,.sz,.text,p,span");return q?clean(q.textContent).slice(0,220):"";}
+function labelFor(el){if(el.id){var l=document.querySelector('label[for="'+el.id+'"]');if(l)return clean(l.textContent);}var p=el.closest("label,.sl,.slider,.panel,div");if(p){var lb=p.querySelector("label");if(lb)return clean(lb.textContent);return clean(p.textContent).slice(0,120);}return el.id||"Eingabe";}
+function sammeln(){
+ var teile=[],roots=document.querySelectorAll("main section, .station, .panel");
+ if(!roots.length)roots=[document.body];
+ var gesehen=new Set();
+ Array.prototype.forEach.call(roots,function(sec){
+  if(sec.closest("#esv")||gesehen.has(sec))return;gesehen.add(sec);
+  var h=sec.querySelector("h2,h3"),eintr=[];
+  sec.querySelectorAll('input[type="range"],input[type="number"],input[type="text"],textarea').forEach(function(i){if(i.closest("#esv")||!clean(i.value))return;eintr.push(["Eingabe",labelFor(i),clean(i.value)]);});
+  sec.querySelectorAll("select").forEach(function(s){if(!s.value)return;var r=s.closest(".row");var st=r&&r.classList.contains("right")?" ✔":r&&r.classList.contains("wrong")?" ✘":"";eintr.push(["Zuordnung",ctxText(s),clean(s.value)+st]);});
+  sec.querySelectorAll("button.sel,button.ok,button.no,button.mi,button.gewaehlt,.gewaehlt").forEach(function(b){if(b.closest("#esv,nav"))return;var st=b.classList.contains("ok")?" ✔":b.classList.contains("no")?" ✘":"";eintr.push(["Auswahl",ctxText(b),clean(b.textContent)+st]);});
+  sec.querySelectorAll(".verdict,.fb,.erklaerung,.kpi,.ziel,.kz").forEach(function(v){var t=clean(v.textContent);if(t&&!v.closest("#esv"))eintr.push(["Rückmeldung","",t.slice(0,400)]);});
+  if(eintr.length)teile.push({titel:h?clean(h.textContent):"Abschnitt",e:eintr});
+ });
+ return teile;}
+document.getElementById("esv-btn").addEventListener("click",function(){
+ var name=clean(document.getElementById("esv-name").value),kurs=clean(document.getElementById("esv-kurs").value),msg=document.getElementById("esv-msg");
+ if(!name){msg.style.color="#b23b2a";msg.textContent="Bitte trage zuerst deinen Namen ein.";return;}
+ var titel=clean((document.querySelector("h1")||{}).textContent||document.title),d=new Date();
+ var pk=document.getElementById("pkt")||document.getElementById("punkte");
+ var datum=d.toLocaleDateString("de-DE")+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+ var t=sammeln(),body="";
+ t.forEach(function(s){body+='<h2>'+esc(s.titel)+'</h2><table><tr><th>Art</th><th>Aufgabe / Bezug</th><th>Meine Eintragung bzw. Rückmeldung</th></tr>';
+  s.e.forEach(function(e){body+='<tr><td>'+esc(e[0])+'</td><td>'+esc(e[1])+'</td><td>'+esc(e[2])+'</td></tr>';});body+='</table>';});
+ if(!body)body='<p>Es wurden noch keine Eintragungen gefunden.</p>';
+ var html='<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ergebnis – '+esc(titel)+'</title><style>body{font-family:Calibri,Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#17223b}h1{font-size:1.4em;margin-bottom:4px}h2{font-size:1.1em;margin:22px 0 6px;color:#1f4e79}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}th{background:#e7f1fb}.kopf{background:#f4f8fc;border:1px solid #9db8d2;border-radius:10px;padding:10px 14px}@media print{body{margin:0}}</style></head><body>'
+  +'<h1>Ergebnis: '+esc(titel)+'</h1><div class="kopf"><b>Name:</b> '+esc(name)+(kurs?' &nbsp;·&nbsp; <b>Klasse/Kurs:</b> '+esc(kurs):'')+'<br><b>Gespeichert am:</b> '+esc(datum)+(pk&&clean(pk.textContent)?'<br><b>Punktestand:</b> '+esc(clean(pk.textContent)):'')+'</div>'+body
+  +'<p style="color:#777;font-size:.85em;margin-top:24px">Automatisch erstellt aus der digitalen Übung. Zum Drucken oder als PDF: Datei öffnen → Drucken.</p></body></html>';
+ var fn=("Ergebnis_"+titel.split(/[:–-]/)[0]+"_"+name+"_"+d.toISOString().slice(0,10)).replace(/[äÄ]/g,"ae").replace(/[öÖ]/g,"oe").replace(/[üÜ]/g,"ue").replace(/ß/g,"ss").replace(/[^A-Za-z0-9_\-]+/g,"_").replace(/_+/g,"_")+".html";
+ var blob=new Blob([html],{type:"text/html"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+ msg.style.color="#2e7d4f";msg.textContent="Gespeichert als „"+fn+"“. Jetzt in IServ hochladen.";});
+})();
+</script>
+<!-- ===== Ende Ergebnis speichern ===== -->
+
+</body>
+</html>
