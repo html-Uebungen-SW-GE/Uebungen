@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ein Krieg der Bilder – Vietnam</title>
+<style>
+  :root { --blau:#1F4E79; --hell:#EAF2FA; --gruen:#1E7B3A; --rot:#B3261E; --gelb:#FFE082; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; background:#F7F9FC; color:#1b1b1b; line-height:1.45; }
+  header { background:var(--blau); color:#fff; padding:16px 24px; }
+  header h1 { margin:0; font-size:1.4rem; } header p { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+  .punkte { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #dde3ea; padding:8px 24px; font-weight:700; color:var(--blau); }
+  main { max-width:980px; margin:0 auto; padding:18px 16px 10px; }
+  section.station { background:#fff; border:1px solid #dde3ea; border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  h2 { font-size:1.1rem; color:var(--blau); margin:0 0 6px; }
+  .auftrag { background:var(--hell); border-radius:8px; padding:8px 12px; font-size:.95rem; margin-bottom:12px; }
+  .karte { border:1px solid #d5dde6; border-radius:10px; padding:10px 12px; margin-bottom:10px; background:#fcfdff; }
+  .karte .kopf { font-weight:700; color:var(--blau); margin-bottom:2px; }
+  .karte .text { font-size:.95rem; }
+  .wahl { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .wahl button { font:inherit; font-size:.92rem; padding:6px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; text-align:left; }
+  .wahl button:hover:not(:disabled) { background:#eef4fa; }
+  .wahl button:disabled { cursor:default; opacity:.75; }
+  .wahl button.ok { background:#E5F4EA; border-color:var(--gruen); color:var(--gruen); opacity:1; font-weight:600; }
+  .wahl button.no { background:#FBEAEA; border-color:var(--rot); color:var(--rot); opacity:1; font-weight:600; }
+  .wahl button.loes { border:2px dashed var(--gruen); opacity:1; }
+  .fb { font-size:.88rem; margin-top:6px; padding:6px 10px; border-radius:6px; background:#F4F6F8; display:none; }
+  .fb.zeigen { display:block; }
+  .arg { margin-bottom:16px; } .arg h3 { font-size:1rem; margin:6px 0 8px; }
+  .row { display:grid; grid-template-columns:1fr 190px; gap:10px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+  .row select { font:inherit; padding:5px; border-radius:6px; border:1px solid #9fb3c8; }
+  .row.right { background:#E5F4EA; border-color:#7cc38f; } .row.wrong { background:#FBEAEA; border-color:#ec9a93; }
+  @media (max-width:640px) { .row { grid-template-columns:1fr; } }
+  .btn { font:inherit; font-weight:700; background:var(--blau); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer; margin-top:6px; }
+  .btn:disabled { background:#8aa3bb; cursor:default; }
+  .tim { background:#FBFBF7; border:1px solid #ccc; border-radius:8px; padding:10px 14px; font-family:Georgia, serif; font-size:.95rem; margin-bottom:12px; }
+  textarea { width:100%; min-height:150px; font:inherit; padding:10px; border-radius:8px; border:1px solid #9fb3c8; }
+  .bausteine { font-size:.88rem; color:#444; margin:6px 0 8px; }
+  .bausteine span { display:inline-block; background:#FFF6D6; border:1px solid #ecd58a; border-radius:6px; padding:2px 8px; margin:3px 4px 0 0; }
+  .methode { font-size:.9rem; } .methode td, .methode th { border:1px solid #d5dde6; padding:5px 8px; text-align:left; vertical-align:top; } .methode table { border-collapse:collapse; width:100%; } .methode th { background:var(--hell); }
+  details { margin-bottom:12px; } summary { cursor:pointer; color:var(--blau); font-weight:600; }
+  footer { max-width:980px; margin:0 auto; padding:0 16px; font-size:.8rem; color:#666; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ein Krieg der Bilder</h1>
+  <p>Klasse 9/10 Geschichte · Vietnamkrieg und Medienkrieg · Grundlage: Buch S. 70–71 (M1–M3)</p>
+</header>
+<div class="punkte">Punkte: <span id="pkt">0 / 35</span></div>
+<main>
+<section class="station">
+  <h2>Station 1: Ausschnitt-Detektiv (M1)</h2>
+  <div class="auftrag">Für die Veröffentlichung wurde das Foto vom 8. Juni 1972 beschnitten (roter Rahmen im Buch). Entscheide für jedes Bilddetail: Ist es <b>auch im veröffentlichten Ausschnitt</b> zu sehen oder <b>nur auf dem vollständigen Foto</b>?</div>
+  <div id="s1"></div>
+</section>
+<section class="station">
+  <h2>Station 2: Dokument, Inszenierung oder Kunst? (M2)</h2>
+  <div class="auftrag">Ordne jede Aussage einem der drei Bilder zu: dem <b>Dokument</b> (links), der <b>Inszenierung</b> (Mitte) oder dem <b>Kunstwerk</b> (rechts).</div>
+  <div id="s2"></div>
+</section>
+<section class="station">
+  <h2>Station 3: Was sagt der Historiker? (M3 und M4)</h2>
+  <div class="auftrag">Wähle jeweils die Antwort, die zum Text von Gerhard Paul bzw. zum Infokasten M4 passt.</div>
+  <div id="s3"></div>
+</section>
+<section class="station">
+  <h2>Station 4: Fachbegriffe</h2>
+  <div class="auftrag">Welcher Fachbegriff passt zur Erklärung?</div>
+  <div id="s4"></div>
+</section>
+<section class="station">
+  <h2>Station 5: Mechanismen des Medienkriegs erkennen</h2>
+  <div class="auftrag">Welcher Mechanismus steckt hinter dem Beispiel? Die Begriffe findest du im Merkekasten auf dem Arbeitsblatt.</div>
+  <div id="s5"></div>
+</section>
+<section class="station" id="ende">
+  <h2>Merke: So funktioniert der Medienkrieg</h2>
+  <div class="methode"><table>
+    <tr><th>Bildausschnitt</th><td>Nur ein Teil des Fotos wird gezeigt, anderes wird weggelassen.</td></tr>
+    <tr><th>Inszenierung</th><td>Eine Szene wird für die Kamera gestellt oder nachgestellt.</td></tr>
+    <tr><th>Fälschung</th><td>Ein Bild oder Video wird verändert oder ganz erzeugt (heute z. B. mit KI: „Deepfake“).</td></tr>
+    <tr><th>Falscher Kontext</th><td>Ein echtes Bild wird mit falscher Zeit, falschem Ort oder falscher Unterschrift verbreitet.</td></tr>
+    <tr><th>Instrumentalisierung</th><td>Ein echtes Bild wird für eigene politische Ziele benutzt, oft von beiden Seiten.</td></tr>
+  </table></div>
+  <p style="margin:10px 0 0">Notiere deine Punktzahl auf dem Arbeitsblatt (M5).</p>
+</section>
+</main>
+<footer><p>Grundlage: Schulbuch S. 70–71; zur Urheberschaft: World Press Photo, Mitteilung vom 16.05.2025; ORF, 16.05.2025. Stand: 03.12.2026.</p></footer>
+<script>
+(function(){
+var punkte = 0, MAX = 35;
+function setP(d){ punkte += d; document.getElementById("pkt").textContent = punkte + " / " + MAX; }
+function mischen(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function mcKarte(ziel, kopf, text, optionen, erkl){
+  var k = el("div", "karte");
+  if (kopf) k.appendChild(el("div", "kopf", kopf));
+  k.appendChild(el("div", "text", text));
+  var w = el("div", "wahl"), fb = el("div", "fb");
+  mischen(optionen).forEach(function(o){
+    var b = el("button", "", o[0]); b.type = "button"; b.dataset.r = o[1] ? "1" : "0";
+    b.addEventListener("click", function(){
+      var alle = w.querySelectorAll("button");
+      for (var i = 0; i < alle.length; i++) { alle[i].disabled = true; if (alle[i].dataset.r === "1" && alle[i] !== b) alle[i].classList.add("loes"); }
+      if (o[1]) { b.classList.add("ok"); setP(1); fb.innerHTML = "<b>Richtig.</b> " + erkl; }
+      else { b.classList.add("no"); fb.innerHTML = "<b>Nicht ganz.</b> " + erkl; }
+      fb.classList.add("zeigen");
+    });
+    w.appendChild(b);
+  });
+  k.appendChild(w); k.appendChild(fb); ziel.appendChild(k);
+}
+function kategorien(zielId, items, kats){
+  var z = document.getElementById(zielId);
+  mischen(items).forEach(function(it){
+    mcKarte(z, "", it[0], kats.map(function(k){ return [k, k === it[1]]; }), it[2]);
+  });
+}
+
+// Station 1
+var A = "auch im veröffentlichten Ausschnitt", V = "nur auf dem vollständigen Foto";
+kategorien("s1", [
+  ["Das nackte Mädchen Kim Phúc, das mit ausgebreiteten Armen auf die Kamera zuläuft", A, "Kim Phúc steht im Zentrum des Ausschnitts – auf sie richtet sich der Blick."],
+  ["Ein weinender Junge im weißen Hemd ganz links vorne", A, "Der Junge ist im Ausschnitt deutlich zu sehen und verstärkt den Eindruck von Panik."],
+  ["Zwei Kinder, die sich an den Händen halten und fliehen", A, "Auch diese Kinder sind Teil des veröffentlichten Bildes."],
+  ["Soldaten mit Helmen, die hinter den Kindern die Straße entlanggehen", A, "Einige Soldaten sind im Ausschnitt hinter den Kindern zu erkennen."],
+  ["Ein Kriegsreporter, der in aller Ruhe einen neuen Film in seine Kamera einlegt", V, "Der Reporter am rechten Rand wurde weggeschnitten – laut Bildunterschrift ein bewusster Schritt der Agentur."],
+  ["Eine Gruppe Soldaten am rechten Bildrand neben dem Reporter", V, "Diese Soldaten stehen außerhalb des roten Rahmens."]
+], [A, V]);
+
+// Station 2
+var D = "Dokument (links)", I = "Inszenierung (Mitte)", K = "Kunstwerk (rechts)";
+kategorien("s2", [
+  ["Ein unbekannter nordvietnamesischer Fotograf nahm das Bild am 5. Juli 1967 auf.", D, "Das linke Foto zeigt die tatsächliche Gefangennahme des Piloten Dewey Wayne."],
+  ["Das Schwarz-Weiß-Foto zeigt die Szene zwischen großen Blättern im Dschungel.", D, "Das linke Bild ist ein Schwarz-Weiß-Foto mit Pflanzen im Hintergrund."],
+  ["Der DDR-Fotograf Thomas Billhardt nahm das Bild in Farbe auf.", I, "Billhardt fotografierte die nachgestellte Szene – das Farbfoto wurde zu Propagandazwecken weit verbreitet."],
+  ["Die Szene wurde zwei Wochen nach der Gefangennahme auf Bitte der Nordvietnamesen nachgestellt.", I, "Das ist die Inszenierung: Die Szene wurde für die Kamera wiederholt."],
+  ["Eine kleine Frau mit Strohhut und Gewehr führt den Gefangenen vor einer Wasserlandschaft.", I, "Das mittlere Bild zeigt die Frau mit Strohhut vor einer weiten Wasser- und Reislandschaft."],
+  ["Der französische Künstler Gilles Aillaud malte das Bild 1968.", K, "Das rechte Bild ist ein Gemälde – es zeigt, wie das Propagandabild in die Kunst einging."],
+  ["Das Bild trägt den Titel „La bataille du riz“ („Kampf im Reisfeld“).", K, "So heißt das Gemälde von Gilles Aillaud."],
+  ["Im Hintergrund arbeiten Bauern mit einem Wasserbüffel im Reisfeld.", K, "Diese Szene ist nur auf dem Gemälde zu sehen."]
+], [D, I, K]);
+
+// Station 3
+var s3 = document.getElementById("s3");
+mischen([
+  ["Was meint Gerhard Paul, wenn er sagt, Bilder seien „Zeugnis und Urteil“?", [
+    ["Ein Foto hält ein Ereignis fest und legt zugleich nahe, wie man es bewerten soll.", true],
+    ["Ein Foto dient vor Gericht als Beweis und ersetzt dort die Aussagen von Zeugen.", false],
+    ["Ein Foto zeigt immer nur die Sicht der Sieger und wird deshalb erst später beurteilt.", false],
+    ["Ein Foto ist zuerst ein Kunstwerk und wird erst durch Fachleute zur Geschichtsquelle.", false]],
+    "Bilder zeigen nicht nur, was geschah – sie beeinflussen auch, wie wir es bewerten (Z. 1–2)."],
+  ["Warum wurde das Foto von Kim Phúc zur „Ikone“?", [
+    ["Es wurde millionenfach nachgedruckt und für ganz unterschiedliche Zwecke verwendet.", true],
+    ["Es war das einzige Foto, das an diesem Tag vor dem Dorf Trang Bang gemacht wurde.", false],
+    ["Es wurde von der US-Regierung als offizielles Bild des Krieges ausgewählt und verteilt.", false],
+    ["Es erschien als erstes Farbfoto des Vietnamkriegs auf den Titelseiten der Zeitungen.", false]],
+    "Laut Paul wurde das Foto millionenfach reproduziert und für politische, kommerzielle und religiöse Zwecke verwendet (Z. 3–7)."],
+  ["Wie verhielten sich die Fotografen laut der Autorin Denise Chong?", [
+    ["Sie wussten, dass sie das Bild des Tages hatten, und fotografierten weiter, bis der Film voll war.", true],
+    ["Sie hielten die Szene für unwichtig und warteten weiter auf den angekündigten Luftangriff.", false],
+    ["Sie hatten keinen Film mehr und mussten die Szene später aus der Erinnerung beschreiben.", false],
+    ["Sie sprachen sich vorher ab, welches Foto die Agentur am nächsten Tag veröffentlichen sollte.", false]],
+    "Chong schreibt, die Fotografen „schossen ein Foto nach dem anderen“, bis sie keinen Film mehr hatten (Z. 19–25)."],
+  ["Inwiefern „diente das Foto beiden Lagern“?", [
+    ["Kriegsgegner sahen darin einen Beweis gegen den Krieg, Befürworter einen Grund für mehr US-Hilfe.", true],
+    ["Nordvietnam und Südvietnam druckten es gleichermaßen auf Plakate für ihre eigenen Armeen.", false],
+    ["Zeitungen in Ost und West druckten es ab, weil es keine der beiden Kriegsparteien zeigte.", false],
+    ["Kirchen und Unternehmen nutzten es gemeinsam, um Spenden für die Opfer des Krieges zu sammeln.", false]],
+    "Befürworter meinten, Südvietnam könne den Krieg nicht allein führen; Gegner sahen ihre Ablehnung bestätigt (Z. 27–33)."],
+  ["Was ist seit 2025 an dem Foto umstritten (M4)?", [
+    ["Wer das Foto aufgenommen hat – World Press Photo nennt seit Mai 2025 keinen Fotografen mehr.", true],
+    ["Ob das Foto echt ist – Fachleute halten es inzwischen für eine nachträgliche Fotomontage.", false],
+    ["Wann es entstand – neue Funde datieren das Foto auf einen Tag im Sommer des Jahres 1968.", false],
+    ["Wo es entstand – die Straße liegt nach neuen Untersuchungen weit entfernt von Trang Bang.", false]],
+    "Ein Dokumentarfilm nennt einen anderen Fotografen; AP bleibt bei Nick Út. Die Echtheit des Fotos bezweifelt niemand."]
+]).forEach(function(q){ mcKarte(s3, "", q[0], q[1], q[2]); });
+
+// Station 4
+var BEGRIFFE = [
+  ["Ikone", "Ein Bild, das so oft gezeigt wird, dass es stellvertretend für ein ganzes Ereignis steht."],
+  ["Inszenierung", "Eine Szene wird für die Kamera gezielt gestellt oder nachgestellt."],
+  ["Bildausschnitt", "Nur ein Teil des Fotos wird gezeigt; anderes wird bewusst weggelassen."],
+  ["Authentizität", "Die Echtheit einer Quelle: Sie zeigt, was tatsächlich geschehen ist."],
+  ["Instrumentalisierung", "Ein Bild wird für fremde Ziele benutzt, etwa für politische Werbung."],
+  ["Desinformation", "Falsche Informationen, die absichtlich verbreitet werden, um zu täuschen."]
+];
+var s4 = document.getElementById("s4");
+mischen(BEGRIFFE).forEach(function(b){
+  var andere = mischen(BEGRIFFE.filter(function(x){ return x[0] !== b[0]; })).slice(0, 3);
+  var opt = [[b[0], true]].concat(andere.map(function(x){ return [x[0], false]; }));
+  mcKarte(s4, "", b[1], opt, "Gesucht war: <b>" + b[0] + "</b>.");
+});
+
+// Station 5
+var M = ["Bildausschnitt", "Inszenierung", "Fälschung", "Falscher Kontext", "Instrumentalisierung"];
+kategorien("s5", [
+  ["Ein Foto wird so beschnitten, dass ein ruhig arbeitender Fotograf am Rand nicht mehr zu sehen ist.", "Bildausschnitt", "Wie bei M1: Der Rahmen lenkt den Blick und lässt Störendes weg."],
+  ["Eine Kamera zeigt nur eine kleine jubelnde Gruppe in Nahaufnahme, der leere Platz dahinter bleibt unsichtbar.", "Bildausschnitt", "Die Nahaufnahme erweckt den Eindruck einer großen Menge – entscheidend ist, was weggelassen wird."],
+  ["Eine Gefangennahme wird zwei Wochen später für einen Fotografen noch einmal nachgestellt.", "Inszenierung", "Wie bei M2 (Mitte): Die Szene wird für die Kamera wiederholt."],
+  ["Soldaten posieren auf Anweisung eines Fotografen mit einer Fahne für ein Siegerbild.", "Inszenierung", "Die Pose entsteht erst für die Kamera."],
+  ["Ein Video zeigt einen Präsidenten bei einer Rede, die er nie gehalten hat; Gesicht und Stimme erzeugte eine Software.", "Fälschung", "Das ist ein Deepfake – wie das gefälschte Selenskyj-Video von 2022."],
+  ["In ein Foto wird nachträglich ein Panzer hineinmontiert, der nie dort stand.", "Fälschung", "Das Bild selbst wurde verändert."],
+  ["Ein Foto aus dem Jahr 2014 wird im Netz als Bild von gestern ausgegeben.", "Falscher Kontext", "Das Bild ist echt, aber Zeitangabe und Zusammenhang stimmen nicht."],
+  ["Ein Video von einem Feuerwerk wird als „Angriff auf die Hauptstadt“ geteilt.", "Falscher Kontext", "Die Aufnahme ist echt, die Bildunterschrift falsch."],
+  ["Eine Regierung macht das echte Foto eines verletzten Mädchens zum Symbol für die Grausamkeit des Gegners.", "Instrumentalisierung", "Wie die vietnamesische Regierung mit Kim Phúc: Das echte Bild wird für eigene Ziele eingesetzt."],
+  ["Kriegsgegner und Kriegsbefürworter benutzen dasselbe echte Foto jeweils als Beleg für ihre Position.", "Instrumentalisierung", "Das Foto „diente beiden Lagern“ (M3)."]
+], M);
+})();
+</script>
+</body>
+</html>
