@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klassensprecherwahl</title>
+<style>
+  :root { --blau:#1F4E79; --hell:#EAF2FA; --gruen:#1E7B3A; --rot:#B3261E; --gelb:#FFE082; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; background:#F7F9FC; color:#1b1b1b; line-height:1.45; }
+  header { background:var(--blau); color:#fff; padding:16px 24px; }
+  header h1 { margin:0; font-size:1.4rem; } header p { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+  .punkte { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #dde3ea; padding:8px 24px; font-weight:700; color:var(--blau); }
+  main { max-width:980px; margin:0 auto; padding:18px 16px 10px; }
+  section.station { background:#fff; border:1px solid #dde3ea; border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  h2 { font-size:1.1rem; color:var(--blau); margin:0 0 6px; }
+  .auftrag { background:var(--hell); border-radius:8px; padding:8px 12px; font-size:.95rem; margin-bottom:12px; }
+  .karte { border:1px solid #d5dde6; border-radius:10px; padding:10px 12px; margin-bottom:10px; background:#fcfdff; }
+  .karte .kopf { font-weight:700; color:var(--blau); margin-bottom:2px; }
+  .karte .text { font-size:.95rem; }
+  .wahl { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .wahl button { font:inherit; font-size:.92rem; padding:6px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; text-align:left; }
+  .wahl button:hover:not(:disabled) { background:#eef4fa; }
+  .wahl button:disabled { cursor:default; opacity:.75; }
+  .wahl button.ok { background:#E5F4EA; border-color:var(--gruen); color:var(--gruen); opacity:1; font-weight:600; }
+  .wahl button.no { background:#FBEAEA; border-color:var(--rot); color:var(--rot); opacity:1; font-weight:600; }
+  .wahl button.loes { border:2px dashed var(--gruen); opacity:1; }
+  .fb { font-size:.88rem; margin-top:6px; padding:6px 10px; border-radius:6px; background:#F4F6F8; display:none; }
+  .fb.zeigen { display:block; }
+  .arg { margin-bottom:16px; } .arg h3 { font-size:1rem; margin:6px 0 8px; }
+  .row { display:grid; grid-template-columns:1fr 190px; gap:10px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+  .row select { font:inherit; padding:5px; border-radius:6px; border:1px solid #9fb3c8; }
+  .row.right { background:#E5F4EA; border-color:#7cc38f; } .row.wrong { background:#FBEAEA; border-color:#ec9a93; }
+  @media (max-width:640px) { .row { grid-template-columns:1fr; } }
+  .btn { font:inherit; font-weight:700; background:var(--blau); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer; margin-top:6px; }
+  .btn:disabled { background:#8aa3bb; cursor:default; }
+  .tim { background:#FBFBF7; border:1px solid #ccc; border-radius:8px; padding:10px 14px; font-family:Georgia, serif; font-size:.95rem; margin-bottom:12px; }
+  textarea { width:100%; min-height:150px; font:inherit; padding:10px; border-radius:8px; border:1px solid #9fb3c8; }
+  .bausteine { font-size:.88rem; color:#444; margin:6px 0 8px; }
+  .bausteine span { display:inline-block; background:#FFF6D6; border:1px solid #ecd58a; border-radius:6px; padding:2px 8px; margin:3px 4px 0 0; }
+  .methode { font-size:.9rem; } .methode td, .methode th { border:1px solid #d5dde6; padding:5px 8px; text-align:left; vertical-align:top; } .methode table { border-collapse:collapse; width:100%; } .methode th { background:var(--hell); }
+  details { margin-bottom:12px; } summary { cursor:pointer; color:var(--blau); font-weight:600; }
+  footer { max-width:980px; margin:0 auto; padding:0 16px; font-size:.8rem; color:#666; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Klassensprecherwahl</h1>
+  <p>Klasse 6 Politik · Aufgaben, Wahlgrundsätze und Ablauf · Grundlage: Buch S. 55–60</p>
+</header>
+<div class="punkte">Punkte: <span id="pkt">0 / 32</span></div>
+<main>
+<section class="station">
+  <h2>Station 1: Aufgabe oder nicht? (M14 b und M15)</h2>
+  <div class="auftrag">Steht diese Aufgabe im SV-Erlass? Dort stehen vier Aufgaben: Interessen der Klasse vertreten, Beschlüsse der Klasse ausführen, die Klasse informieren, die SV-Stunde vorbereiten und leiten.</div>
+  <div id="s1"></div>
+</section>
+<section class="station">
+  <h2>Station 2: Welcher Wahlgrundsatz wird verletzt?</h2>
+  <div class="auftrag">Bei jeder Wahl läuft etwas schief. Welcher der fünf Wahlgrundsätze wird verletzt?</div>
+  <div id="s2"></div>
+</section>
+<section class="station">
+  <h2>Station 3: Was kommt als Nächstes? (M19)</h2>
+  <div class="auftrag">Wähle den Schritt, der beim Ablauf einer Klassensprecherwahl als Nächstes kommt.</div>
+  <div id="s3"></div>
+</section>
+<section class="station">
+  <h2>Station 4: Herr Kortzaks Fehler (M21)</h2>
+  <div class="auftrag">Welcher Wahlgrundsatz wird durch Herrn Kortzaks Vorgehen verletzt?</div>
+  <div id="s4"></div>
+</section>
+<section class="station" id="ende">
+  <h2>Merke: Die fünf Wahlgrundsätze</h2>
+  <div class="methode"><table>
+    <tr><th>allgemein</th><td>Alle dürfen wählen und gewählt werden. Niemand wird ausgeschlossen.</td></tr>
+    <tr><th>unmittelbar</th><td>Die Wähler entscheiden selbst und direkt. Niemand wählt für sie.</td></tr>
+    <tr><th>frei</th><td>Niemand darf dich zwingen, unter Druck setzen oder unfair beeinflussen.</td></tr>
+    <tr><th>gleich</th><td>Jeder hat gleich viele Stimmen. Jede Stimme zählt gleich viel.</td></tr>
+    <tr><th>geheim</th><td>Niemand darf erfahren, wen du gewählt hast.</td></tr>
+  </table></div>
+  <p style="margin:10px 0 0">Notiere deine Punktzahl auf dem Arbeitsblatt.</p>
+</section>
+</main>
+<footer><p>Grundlage: Schulbuch S. 55–60. Stand: 06.12.2026.</p></footer>
+<script>
+(function(){
+var punkte = 0, MAX = 32;
+function setP(d){ punkte += d; document.getElementById("pkt").textContent = punkte + " / " + MAX; }
+function mischen(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function mcKarte(ziel, kopf, text, optionen, erkl){
+  var k = el("div", "karte");
+  if (kopf) k.appendChild(el("div", "kopf", kopf));
+  k.appendChild(el("div", "text", text));
+  var w = el("div", "wahl"), fb = el("div", "fb");
+  mischen(optionen).forEach(function(o){
+    var b = el("button", "", o[0]); b.type = "button"; b.dataset.r = o[1] ? "1" : "0";
+    b.addEventListener("click", function(){
+      var alle = w.querySelectorAll("button");
+      for (var i = 0; i < alle.length; i++) { alle[i].disabled = true; if (alle[i].dataset.r === "1" && alle[i] !== b) alle[i].classList.add("loes"); }
+      if (o[1]) { b.classList.add("ok"); setP(1); fb.innerHTML = "<b>Richtig.</b> " + erkl; }
+      else { b.classList.add("no"); fb.innerHTML = "<b>Nicht ganz.</b> " + erkl; }
+      fb.classList.add("zeigen");
+    });
+    w.appendChild(b);
+  });
+  k.appendChild(w); k.appendChild(fb); ziel.appendChild(k);
+}
+function kategorien(zielId, items, kats){
+  var z = document.getElementById(zielId);
+  mischen(items).forEach(function(it){
+    mcKarte(z, "", it[0], kats.map(function(k){ return [k, k === it[1]]; }), it[2]);
+  });
+}
+
+
+
+// Station 1
+var JA = "Aufgabe laut SV-Erlass", NEIN = "keine Aufgabe laut SV-Erlass";
+kategorien("s1", [
+  ["Interessen der Schüler der Klasse vertreten", JA, "Das ist die wichtigste Aufgabe: Der Klassensprecher vertritt die Interessen der Klasse."],
+  ["SV-Stunde in der Klasse vorbereiten und leiten", JA, "So steht es im SV-Erlass."],
+  ["mit dem Klassenlehrer sprechen, wenn etwas in der Klasse nicht klappt", JA, "Damit vertritt er die Interessen der Klasse."],
+  ["Vorschläge und Wünsche an Lehrer, Schulleiter oder Elternvertreter weitergeben", JA, "Auch das heißt: die Interessen der Klasse vertreten."],
+  ["an den Schülerratssitzungen teilnehmen und die Klasse informieren", JA, "Der Klassensprecher ist Mitglied des Schülerrats und informiert die Klasse."],
+  ["für Ruhe sorgen, wenn kein Lehrer im Raum ist", NEIN, "Für Ruhe und Aufsicht sind die Lehrer zuständig."],
+  ["alle Probleme in der Klasse lösen", NEIN, "Das kann niemand allein – und es steht nicht im SV-Erlass."],
+  ["für genügend Kreide sorgen", NEIN, "Das ist keine Aufgabe des Klassensprechers."],
+  ["in der Pause aufpassen, dass alle die Klassenregeln einhalten", NEIN, "Die Pausenaufsicht übernehmen Lehrer."],
+  ["anderen bei den Hausaufgaben helfen", NEIN, "Das ist nett, gehört aber nicht zum Amt."],
+  ["Geld einsammeln", NEIN, "Das steht nicht im SV-Erlass."],
+  ["bei Streit unter Schülern vermitteln", NEIN, "Das steht nicht im SV-Erlass. Ein Klassensprecher kann aber freiwillig helfen."]
+], [JA, NEIN]);
+
+// Station 2
+var G = ["allgemein", "unmittelbar", "frei", "gleich", "geheim"];
+kategorien("s2", [
+  ["Nur wer im letzten Zeugnis mindestens eine Drei hatte, darf mitwählen.", "allgemein", "Niemand darf von der Wahl ausgeschlossen werden."],
+  ["Die Mädchen dürfen nicht gewählt werden, nur die Jungen.", "allgemein", "Jeder aus der Klasse darf gewählt werden."],
+  ["Die Stimme der Klassenbesten zählt doppelt.", "gleich", "Jede Stimme muss gleich viel zählen."],
+  ["Wer heute Geburtstag hat, darf zwei Stimmzettel abgeben.", "gleich", "Jeder hat gleich viele Stimmen."],
+  ["Gewählt wird per Handzeichen, sodass alle sehen, wer wen wählt.", "geheim", "Niemand darf erfahren, wen jemand gewählt hat."],
+  ["Der Sitznachbar schaut beim Ausfüllen auf deinen Stimmzettel.", "geheim", "Den Stimmzettel füllt jeder allein und unbeobachtet aus."],
+  ["Ein Mitschüler droht: Wer Lea nicht wählt, bekommt in der Pause Ärger.", "frei", "Niemand darf dich unter Druck setzen."],
+  ["Der Lehrer markiert seine Wunschkandidaten mit einem Sternchen.", "frei", "Das ist eine unfaire Beeinflussung der Wähler."],
+  ["Die Klasse wählt drei Wahlhelfer, und nur diese bestimmen dann den Klassensprecher.", "unmittelbar", "Die Klasse muss selbst und direkt wählen – ohne Zwischenstufe."],
+  ["Jede Tischgruppe schickt einen Vertreter, und nur diese Vertreter stimmen ab.", "unmittelbar", "Niemand darf stellvertretend für die anderen wählen."]
+], G);
+
+// Station 3
+var SCHRITTE = [
+  ["A", "Wahltermin festlegen und vorbereiten"],
+  ["I", "Kandidaten vorschlagen und sammeln"],
+  ["B", "Geheim auf Stimmzetteln wählen"],
+  ["C", "Stimmen öffentlich auszählen"],
+  ["F", "Gewinner feststellen, ggf. Stichwahl"],
+  ["H", "Gewählte nehmen die Wahl an"],
+  ["J", "Stellvertreter im 2. Wahlgang wählen"]
+];
+var s3 = document.getElementById("s3");
+mischen([0, 1, 2, 3, 4, 5]).forEach(function(i) {
+  var akt = SCHRITTE[i], richtig = SCHRITTE[i + 1];
+  var andere = mischen(SCHRITTE.filter(function(x){ return x !== richtig && x !== akt; })).slice(0, 3);
+  var opt = [[richtig[0] + ": " + richtig[1], true]].concat(andere.map(function(x){ return [x[0] + ": " + x[1], false]; }));
+  mcKarte(s3, "", "Was kommt nach Karte " + akt[0] + " (" + akt[1] + ")?", opt, "Richtig ist Karte " + richtig[0] + ": " + richtig[1] + ".");
+});
+
+// Station 4
+kategorien("s4", [
+  ["Nur die Stimmen der Schüler mit mindestens „befriedigend“ in Wirtschaft-Politik werden gezählt.", "allgemein", "Alle müssen wählen dürfen – auch Schüler mit schlechteren Noten."],
+  ["Die Stimmen der Schüler mit „sehr gut“ zählen doppelt.", "gleich", "Jede Stimme muss gleich viel zählen."],
+  ["Die Wahl wird der Einfachheit halber per Handzeichen entschieden.", "geheim", "Bei Handzeichen sieht jeder, wer wen wählt."],
+  ["Die Wunschkandidaten von Herrn Kortzak werden an der Tafel mit einem Sternchen markiert.", "frei", "Der Lehrer beeinflusst die Wähler unfair."]
+], G);
+})();
+</script>
+</body>
+</html>
