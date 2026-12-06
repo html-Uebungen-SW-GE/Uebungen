@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viele Rollen – viele Erwartungen</title>
+<style>
+  :root { --blau:#1F4E79; --hell:#EAF2FA; --gruen:#1E7B3A; --rot:#B3261E; --gelb:#FFE082; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; background:#F7F9FC; color:#1b1b1b; line-height:1.45; }
+  header { background:var(--blau); color:#fff; padding:16px 24px; }
+  header h1 { margin:0; font-size:1.4rem; } header p { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+  .punkte { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #dde3ea; padding:8px 24px; font-weight:700; color:var(--blau); }
+  main { max-width:980px; margin:0 auto; padding:18px 16px 10px; }
+  section.station { background:#fff; border:1px solid #dde3ea; border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  h2 { font-size:1.1rem; color:var(--blau); margin:0 0 6px; }
+  .auftrag { background:var(--hell); border-radius:8px; padding:8px 12px; font-size:.95rem; margin-bottom:12px; }
+  .karte { border:1px solid #d5dde6; border-radius:10px; padding:10px 12px; margin-bottom:10px; background:#fcfdff; }
+  .karte .kopf { font-weight:700; color:var(--blau); margin-bottom:2px; }
+  .karte .text { font-size:.95rem; }
+  .wahl { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .wahl button { font:inherit; font-size:.92rem; padding:6px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; text-align:left; }
+  .wahl button:hover:not(:disabled) { background:#eef4fa; }
+  .wahl button:disabled { cursor:default; opacity:.75; }
+  .wahl button.ok { background:#E5F4EA; border-color:var(--gruen); color:var(--gruen); opacity:1; font-weight:600; }
+  .wahl button.no { background:#FBEAEA; border-color:var(--rot); color:var(--rot); opacity:1; font-weight:600; }
+  .wahl button.loes { border:2px dashed var(--gruen); opacity:1; }
+  .fb { font-size:.88rem; margin-top:6px; padding:6px 10px; border-radius:6px; background:#F4F6F8; display:none; }
+  .fb.zeigen { display:block; }
+  .arg { margin-bottom:16px; } .arg h3 { font-size:1rem; margin:6px 0 8px; }
+  .row { display:grid; grid-template-columns:1fr 190px; gap:10px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+  .row select { font:inherit; padding:5px; border-radius:6px; border:1px solid #9fb3c8; }
+  .row.right { background:#E5F4EA; border-color:#7cc38f; } .row.wrong { background:#FBEAEA; border-color:#ec9a93; }
+  @media (max-width:640px) { .row { grid-template-columns:1fr; } }
+  .btn { font:inherit; font-weight:700; background:var(--blau); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer; margin-top:6px; }
+  .btn:disabled { background:#8aa3bb; cursor:default; }
+  .tim { background:#FBFBF7; border:1px solid #ccc; border-radius:8px; padding:10px 14px; font-family:Georgia, serif; font-size:.95rem; margin-bottom:12px; }
+  textarea { width:100%; min-height:150px; font:inherit; padding:10px; border-radius:8px; border:1px solid #9fb3c8; }
+  .bausteine { font-size:.88rem; color:#444; margin:6px 0 8px; }
+  .bausteine span { display:inline-block; background:#FFF6D6; border:1px solid #ecd58a; border-radius:6px; padding:2px 8px; margin:3px 4px 0 0; }
+  .methode { font-size:.9rem; } .methode td, .methode th { border:1px solid #d5dde6; padding:5px 8px; text-align:left; vertical-align:top; } .methode table { border-collapse:collapse; width:100%; } .methode th { background:var(--hell); }
+  details { margin-bottom:12px; } summary { cursor:pointer; color:var(--blau); font-weight:600; }
+  footer { max-width:980px; margin:0 auto; padding:0 16px; font-size:.8rem; color:#666; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Viele Rollen – viele Erwartungen</h1>
+  <p>Klasse 7 Politik · Soziale Rollen und Rollenkonflikte · Grundlage: Buch S. 113–115</p>
+</header>
+<div class="punkte">Punkte: <span id="pkt">0 / 26</span></div>
+<main>
+<section class="station">
+  <h2>Station 1: Fachbegriffe</h2>
+  <div class="auftrag">Welcher Fachbegriff passt zur Erklärung?</div>
+  <div id="s1"></div>
+</section>
+<section class="station">
+  <h2>Station 2: Wer erwartet was von Emre? (M1)</h2>
+  <div class="auftrag">Ordne jede Erwartung der Person zu, von der sie kommt.</div>
+  <div id="s2"></div>
+</section>
+<section class="station">
+  <h2>Station 3: Welche Art von Rollenkonflikt?</h2>
+  <div class="auftrag">Entscheide: Erwarten verschiedene Personen von <b>derselben Rolle</b> Unterschiedliches – oder hat ein Mensch <b>mehrere Rollen</b>, die sich widersprechen?</div>
+  <div id="s3"></div>
+</section>
+<section class="station">
+  <h2>Station 4: Welche Strategie ist das? (M3)</h2>
+  <div class="auftrag">Ordne jedes Verhalten einer der vier Strategien aus M3 zu.</div>
+  <div id="s4"></div>
+</section>
+<section class="station" id="ende">
+  <h2>Merke</h2>
+  <div class="methode"><table>
+    <tr><th>Soziale Rolle</th><td>Position in einer Gruppe, mit der bestimmte Erwartungen verbunden sind – z. B. Schüler, Freund, Fußballspieler.</td></tr>
+    <tr><th>Sanktion</th><td>Strafe, wenn eine Erwartung nicht erfüllt wird.</td></tr>
+    <tr><th>Rollenkonflikt</th><td>Erwartungen widersprechen sich – innerhalb einer Rolle oder zwischen mehreren Rollen.</td></tr>
+    <tr><th>Strategien</th><td>A an die „stärkste“ Seite anpassen · B bewusst entscheiden · C Verhalten verdecken · D mit den anderen sprechen</td></tr>
+  </table></div>
+  <p style="margin:10px 0 0">Notiere deine Punktzahl auf dem Arbeitsblatt.</p>
+</section>
+</main>
+<footer><p>Grundlage: Schulbuch S. 113–115. Stand: 06.12.2026.</p></footer>
+<script>
+(function(){
+var punkte = 0, MAX = 26;
+function setP(d){ punkte += d; document.getElementById("pkt").textContent = punkte + " / " + MAX; }
+function mischen(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function mcKarte(ziel, kopf, text, optionen, erkl){
+  var k = el("div", "karte");
+  if (kopf) k.appendChild(el("div", "kopf", kopf));
+  k.appendChild(el("div", "text", text));
+  var w = el("div", "wahl"), fb = el("div", "fb");
+  mischen(optionen).forEach(function(o){
+    var b = el("button", "", o[0]); b.type = "button"; b.dataset.r = o[1] ? "1" : "0";
+    b.addEventListener("click", function(){
+      var alle = w.querySelectorAll("button");
+      for (var i = 0; i < alle.length; i++) { alle[i].disabled = true; if (alle[i].dataset.r === "1" && alle[i] !== b) alle[i].classList.add("loes"); }
+      if (o[1]) { b.classList.add("ok"); setP(1); fb.innerHTML = "<b>Richtig.</b> " + erkl; }
+      else { b.classList.add("no"); fb.innerHTML = "<b>Nicht ganz.</b> " + erkl; }
+      fb.classList.add("zeigen");
+    });
+    w.appendChild(b);
+  });
+  k.appendChild(w); k.appendChild(fb); ziel.appendChild(k);
+}
+function kategorien(zielId, items, kats){
+  var z = document.getElementById(zielId);
+  mischen(items).forEach(function(it){
+    mcKarte(z, "", it[0], kats.map(function(k){ return [k, k === it[1]]; }), it[2]);
+  });
+}
+
+
+// Station 1
+var BEGRIFFE = [
+  ["soziale Rolle", "Eine Position in einer Gruppe, mit der bestimmte Erwartungen verbunden sind, z. B. Schüler."],
+  ["Rollenerwartung", "Das Verhalten, das andere von dir in einer Rolle verlangen, z. B. pünktlich zu sein."],
+  ["Sanktion", "Eine Strafe, die droht, wenn jemand eine Erwartung der anderen nicht erfüllt."],
+  ["Rollenkonflikt", "Erwartungen an eine Person widersprechen sich, sodass sie nicht alle erfüllen kann."],
+  ["personale Identität", "Das, was dich als einzigartigen Menschen von allen anderen unterscheidet."],
+  ["soziale Identität", "Das, was dich durch die Zugehörigkeit zu Gruppen wie Familie oder Verein prägt."]
+];
+var s1 = document.getElementById("s1");
+mischen(BEGRIFFE).forEach(function(b){
+  var andere = mischen(BEGRIFFE.filter(function(x){ return x[0] !== b[0]; })).slice(0, 3);
+  mcKarte(s1, "", b[1], [[b[0], true]].concat(andere.map(function(x){ return [x[0], false]; })), "Gesucht war: <b>" + b[0] + "</b>.");
+});
+
+// Station 2
+var MA = "Marie", AA = "Aaron", LL = "der Lehrer (Lateinarbeit)", SL = "die Lehrerin (SV-Sitzung)";
+kategorien("s2", [
+  ["Emre soll heute nach der Schule beim Lernen für den Englischtest helfen.", MA, "Marie schreibt: „Brauche Soforthilfe!! Nach der Schule bei mir?“"],
+  ["Emre soll das Sondertraining nicht vergessen.", AA, "Aaron erinnert Emre an das Sondertraining."],
+  ["Wenn Emre nicht kommt, wird er beim Turnier nicht aufgestellt.", AA, "Das ist die Sanktion, mit der Aaron droht."],
+  ["Emre soll sofort ins Besprechungszimmer kommen.", LL, "Der Lehrer will mit Emre über die Lateinarbeit sprechen."],
+  ["Emre soll mehr Einsatz zeigen und nicht mehr zu spät kommen.", LL, "Der Lehrer wünscht sich „deutlich mehr Einsatz“."],
+  ["Emre soll die Sitzung schon einmal ohne sie beginnen.", SL, "Die Lehrerin kommt später dazu und lobt die Projektidee."]
+], [MA, AA, LL, SL]);
+
+// Station 3
+var IN = "Konflikt innerhalb einer Rolle", ZW = "Konflikt zwischen mehreren Rollen";
+kategorien("s3", [
+  ["Die Klasse möchte, dass die Klassensprecherin eine Verschiebung der Arbeit erreicht. Der Lehrer erwartet von ihr, dass sie den Termin akzeptiert.", IN, "Zwei Gruppen erwarten Unterschiedliches von derselben Rolle: Klassensprecherin."],
+  ["Die Eltern wollen, dass der Trainer alle Kinder gleich oft spielen lässt. Der Verein will, dass er nur die Besten aufstellt.", IN, "Eltern und Verein stellen unterschiedliche Erwartungen an dieselbe Rolle: Trainer."],
+  ["Die Schulleitung verlangt von einem Lehrer strengere Noten, die Eltern wünschen sich mildere.", IN, "Wie im Buch (M2): verschiedene Personengruppen, eine Rolle."],
+  ["Eine Ärztin hat Bereitschaftsdienst im Krankenhaus. Gleichzeitig feiert ihre Tochter Geburtstag.", ZW, "Die Rollen Ärztin und Mutter verlangen gleichzeitig Verschiedenes."],
+  ["Jonas soll am Samstag als Torwart spielen. Als Enkel wird er beim 80. Geburtstag seiner Oma erwartet.", ZW, "Die Rollen Torwart und Enkel stoßen zusammen."],
+  ["Lena soll als Schülerin für die Mathearbeit lernen. Als Freundin hat sie versprochen, am selben Abend zu einer Party zu kommen.", ZW, "Die Rollen Schülerin und Freundin widersprechen sich."]
+], [IN, ZW]);
+
+// Station 4
+var A = "A: an die „stärkste“ Seite anpassen", B = "B: bewusst entscheiden", C = "C: Verhalten verdecken", D = "D: mit den anderen sprechen";
+kategorien("s4", [
+  ["Emre geht zuerst zum Lehrer, weil von ihm die schlimmste Folge droht: eine schlechte Note.", A, "Er richtet sich nach der Seite, von der die schwersten Sanktionen ausgehen."],
+  ["Sanjay hält zur Clique, weil ihm ein Ausschluss aus der Clique am meisten Angst macht.", A, "Er erfüllt die Erwartung derjenigen, deren Strafe er am meisten fürchtet."],
+  ["Emre überlegt, was ihm selbst am wichtigsten ist, und sagt das Training ab – auch wenn er dann nicht aufgestellt wird.", B, "Er entscheidet sich bewusst und nimmt die Folgen in Kauf."],
+  ["Sanjay überlegt, was ihm wichtiger ist, und meldet sich beim Biologielehrer, obwohl die Clique ihn dann vielleicht ausschließt.", B, "Eine bewusste Entscheidung für eine Erwartung – mit möglichen Sanktionen."],
+  ["Emre erzählt Aaron, er sei krank, und geht stattdessen zur SV-Sitzung.", C, "Er gibt einen falschen Grund an und verdeckt, was er wirklich tut."],
+  ["Sanjay erzählt dem Biologielehrer, er sei an dem Abend gar nicht in der Schule gewesen.", C, "Er verdeckt sein tatsächliches Verhalten mit einer falschen Angabe."],
+  ["Emre erklärt Marie und Aaron, dass er heute mehrere Termine hat, und bittet sie um Verständnis.", D, "Er spricht offen über die verschiedenen Erwartungen."],
+  ["Sanjay sagt seinen neuen Freunden, dass ihm die Umwelt-AG wichtig ist, und erklärt, warum er nicht lügen will.", D, "Er macht den anderen klar, dass er mehrere Rollen hat."]
+], [A, B, C, D]);
+})();
+</script>
+</body>
+</html>
