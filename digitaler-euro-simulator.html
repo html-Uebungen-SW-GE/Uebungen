@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital-Euro-Simulator: Befürchtungen im Test</title>
+<style>
+  :root { --blau:#1F4E79; --hell:#EAF2FA; --gruen:#1E7B3A; --rot:#B3261E; --gelb:#C99A06; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; background:#F7F9FC; color:#1b1b1b; line-height:1.45; }
+  header { background:var(--blau); color:#fff; padding:16px 24px; }
+  header h1 { margin:0; font-size:1.4rem; } header p { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+  .punkte { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #dde3ea; padding:8px 24px; font-weight:700; color:var(--blau); }
+  main { max-width:1000px; margin:0 auto; padding:18px 16px 10px; }
+  section.station { background:#fff; border:1px solid #dde3ea; border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  h2 { font-size:1.1rem; color:var(--blau); margin:0 0 6px; } h3 { font-size:1rem; margin:10px 0 6px; color:var(--blau); }
+  .auftrag { background:var(--hell); border-radius:8px; padding:8px 12px; font-size:.95rem; margin-bottom:12px; }
+  .row { display:grid; grid-template-columns:1fr 220px; gap:10px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+  .row .text { font-size:.95rem; }
+  .row select { font:inherit; padding:5px; border-radius:6px; border:1px solid #9fb3c8; }
+  .row.right { background:#E5F4EA; border-color:#7cc38f; } .row.wrong { background:#FBEAEA; border-color:#ec9a93; }
+  .btn { font:inherit; font-weight:700; background:var(--blau); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer; margin-top:6px; }
+  .btn.sek { background:#fff; color:var(--blau); border:1px solid var(--blau); font-weight:600; }
+  .btn:disabled { background:#8aa3bb; cursor:default; }
+  .fb { font-size:.9rem; margin-top:8px; padding:6px 10px; border-radius:6px; background:#F4F6F8; display:none; }
+  .fb.zeigen { display:block; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } .row { grid-template-columns:1fr; } }
+  .panel { border:1px solid #e1e6ec; border-radius:10px; padding:12px 14px; background:#fcfdff; }
+  .ctl { margin-bottom:12px; } .ctl label { display:block; font-weight:600; font-size:.93rem; }
+  .ctl input[type=range] { width:100%; }
+  .ctl .val { font-weight:700; color:var(--blau); }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .seg button { font:inherit; font-size:.9rem; padding:5px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .seg button.gewaehlt { background:var(--blau); color:#fff; border-color:var(--blau); }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
+  .kpi { background:#F4F8FC; border-radius:8px; padding:8px 10px; font-size:.88rem; }
+  .kpi b { display:block; font-size:1.25rem; color:var(--blau); }
+  .ampel { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-weight:600; margin:8px 0; }
+  .ampel .dot { width:22px; height:22px; border-radius:50%; flex:none; }
+  .ampel.g { background:#E5F4EA; } .ampel.g .dot { background:var(--gruen); }
+  .ampel.y { background:#FFF6D6; } .ampel.y .dot { background:#E0A800; }
+  .ampel.r { background:#FBEAEA; } .ampel.r .dot { background:var(--rot); }
+  table.log { border-collapse:collapse; width:100%; font-size:.88rem; margin-top:8px; }
+  table.log td, table.log th { border:1px solid #d5dde6; padding:4px 6px; text-align:left; }
+  table.log th { background:var(--hell); }
+  details { margin:10px 0; } summary { cursor:pointer; color:var(--blau); font-weight:600; }
+  .modell { font-size:.88rem; color:#333; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .presets button { font:inherit; font-size:.85rem; padding:4px 10px; border-radius:20px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .presets button:hover { background:#eef4fa; }
+  .frage { border:1px solid #e1e6ec; border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .frage .q { font-weight:600; margin-bottom:6px; }
+  .wahl { display:flex; flex-direction:column; gap:6px; }
+  .wahl button { font:inherit; font-size:.92rem; padding:6px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; text-align:left; }
+  .wahl button:hover:not(:disabled) { background:#eef4fa; }
+  .wahl button:disabled { cursor:default; opacity:.75; }
+  .wahl button.ok { background:#E5F4EA; border-color:var(--gruen); color:var(--gruen); opacity:1; font-weight:600; }
+  .wahl button.no { background:#FBEAEA; border-color:var(--rot); color:var(--rot); opacity:1; font-weight:600; }
+  .wahl button.loes { border:2px dashed var(--gruen); opacity:1; }
+  footer { max-width:1000px; margin:0 auto; padding:0 16px; font-size:.8rem; color:#666; }
+  svg text { font-family:"Segoe UI", Calibri, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Digital-Euro-Simulator: Befürchtungen im Test</h1>
+  <p>Q2 SoWi Zusatzkurs · Der digitale Euro · M5 Digitale Übung · vereinfachtes Modell, keine Prognose</p>
+</header>
+<div class="punkte">Punkte: <span id="pkt">0 / 17</span></div>
+<main>
+
+<section class="station">
+  <h2>Station 1: Faktencheck – geplant, nicht geplant oder noch offen?</h2>
+  <div class="auftrag">Ordne jede Aussage zu. Grundlage ist M4 (Stand der Planung im Dezember 2026). Danach auf „Prüfen“ klicken.</div>
+  <div id="s1"></div>
+  <button class="btn" id="s1b">Prüfen</button>
+  <div class="fb" id="s1fb"></div>
+</section>
+
+<section class="station">
+  <h2>Station 2: Simulation – was passiert mit der Musterbank?</h2>
+  <div class="auftrag">Stelle die Regler ein oder wähle ein Szenario. Beobachte, wie viel Geld von den Girokonten und Sparkonten der Musterbank in digitale Euro fließt. Mit „Szenario festhalten“ trägst du die Werte in die Tabelle ein – übertrage sie auch in die Tabelle auf dem Arbeitsblatt.</div>
+  <div class="presets">
+    <span style="font-size:.88rem;align-self:center">Szenarien:</span>
+    <button data-p="1">A Normalfall</button>
+    <button data-p="2">B Bankenkrise, Grenze 3.000 €</button>
+    <button data-p="3">C Bankenkrise, keine Grenze</button>
+    <button data-p="4">D Normalfall mit 1 % Zinsen, keine Grenze</button>
+    <button data-p="5">E Normalfall ohne Wasserfall</button>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="ctl"><label for="h">Haltegrenze pro Person: <span class="val" id="hv"></span></label>
+        <input type="range" id="h" min="0" max="10000" step="500" value="3000">
+        <label style="font-weight:400"><input type="checkbox" id="hk"> keine Haltegrenze</label></div>
+      <div class="ctl"><label for="u">Anteil der Kunden mit Digital-Euro-Wallet (Normalfall): <span class="val" id="uv"></span></label>
+        <input type="range" id="u" min="0" max="100" step="5" value="30"></div>
+      <div class="ctl"><label>Lage</label><div class="seg" id="lage"><button data-v="n" class="gewaehlt">Normalfall</button><button data-v="k">Bankenkrise (Panik)</button></div></div>
+      <div class="ctl"><label>Verzinsung des digitalen Euro</label><div class="seg" id="zins"><button data-v="0" class="gewaehlt">keine (geplant)</button><button data-v="1">1 % Zinsen</button></div></div>
+      <div class="ctl"><label>Wasserfall (Überschuss fließt automatisch aufs Girokonto)</label><div class="seg" id="wf"><button data-v="1" class="gewaehlt">an (geplant)</button><button data-v="0">aus</button></div></div>
+    </div>
+    <div class="panel">
+      <div class="kpis">
+        <div class="kpi">Abfluss von Einlagen<b id="k1"></b><span id="k1b"></span></div>
+        <div class="kpi">Liquiditätspuffer danach<b id="k2"></b>von 25 Mio. €</div>
+        <div class="kpi">Ø digitale Euro je Wallet-Nutzer<b id="k3"></b><span id="k3b"></span></div>
+        <div class="kpi">Finanzierungslücke<b id="k4"></b>muss die Bank ersetzen</div>
+      </div>
+      <div class="ampel" id="amp"><span class="dot"></span><span id="ampt"></span></div>
+      <svg id="chart" viewBox="0 0 420 150" width="100%" role="img" aria-label="Bilanzbalken der Musterbank"></svg>
+    </div>
+  </div>
+  <button class="btn sek" id="log">Szenario festhalten</button>
+  <table class="log" id="logt"><tr><th>Nr.</th><th>Einstellungen</th><th>Abfluss</th><th>Puffer danach</th><th>Lücke</th><th>Ampel</th></tr></table>
+  <details><summary>So rechnet das Modell</summary>
+    <div class="modell">
+      <p><b>Musterbank:</b> 10.000 Kunden, je 4.000 € auf dem Girokonto und 6.000 € auf dem Sparkonto, also 100 Mio. € Einlagen. Die Bank hat 25 Mio. € liquide Mittel (Zentralbankguthaben und schnell verkäufliche Wertpapiere) und 80 Mio. € Kredite vergeben; Eigenkapital 5 Mio. €.</p>
+      <p><b>Wie viel will ein Nutzer in digitalen Euro halten?</b> Normalfall mit Wasserfall: 500 € für den Alltag. Ohne Wasserfall: 1.500 €, weil man einen Puffer für eingehende Zahlungen braucht. Mit 1 % Zinsen: 7.000 € (Girokonto und die Hälfte des Sparkontos). Bankenkrise: alles (10.000 €); außerdem eröffnen dann 80 % der Kunden eine Wallet.</p>
+      <p><b>Haltegrenze:</b> Niemand kann mehr als die Grenze halten. Abfluss = Kunden × Anteil Nutzer × min(Wunschbetrag; Grenze).</p>
+      <p><b>Ampel:</b> grün bis 12,5 Mio. € Abfluss (halber Puffer), gelb bis 25 Mio. €, rot darüber. <b>Finanzierungslücke:</b> Abfluss über 12,5 Mio. € – so viel muss die Bank teurer finanzieren (z. B. Kredit bei der Zentralbank) oder durch weniger Kredite ausgleichen.</p>
+      <p>Alle Annahmen sind vereinfacht und frei gewählt. Echte Banken unterscheiden sich stark; das Modell zeigt nur die Wirkungsrichtung.</p>
+    </div>
+  </details>
+</section>
+
+<section class="station">
+  <h2>Station 3: Geldschöpfung mit digitalem Euro</h2>
+  <div class="auftrag">Wie im Arbeitsblatt (Aufgabe 3): Bei jeder Kreditrunde fließt ein Teil d in digitale Euro ab. Der Anteil d ergibt sich aus der Simulation – du kannst ihn auch selbst einstellen, z. B. 10 % zum Prüfen deiner Rechnung.</div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="ctl"><label for="r">Reservesatz r: <span class="val" id="rv"></span></label><input type="range" id="r" min="1" max="20" step="1" value="10"></div>
+      <div class="ctl"><label style="font-weight:400"><input type="checkbox" id="dk"> Anteil d selbst einstellen</label>
+        <label for="d">Abfluss in digitale Euro d: <span class="val" id="dv"></span></label><input type="range" id="d" min="0" max="50" step="1" value="10" disabled></div>
+      <p class="modell">Endwert der Einlagen = 1.000 € ÷ (1 − (1 − r) · (1 − d)) bei 1.000 € Ersteinlage.</p>
+    </div>
+    <div class="panel">
+      <div class="kpis">
+        <div class="kpi">ohne digitalen Euro<b id="g1"></b>1.000 € ÷ r</div>
+        <div class="kpi">mit digitalem Euro<b id="g2"></b><span id="g3"></span></div>
+      </div>
+      <svg id="chart2" viewBox="0 0 420 90" width="100%" role="img" aria-label="Vergleich Geldschöpfung"></svg>
+    </div>
+  </div>
+</section>
+
+<section class="station">
+  <h2>Station 4: Was zeigt die Simulation?</h2>
+  <div class="auftrag">Probiere die Szenarien aus und beantworte dann die Fragen. Jede Frage hat genau eine richtige Antwort.</div>
+  <div id="s4"></div>
+</section>
+</main>
+<footer>Vereinfachtes Modell zu Unterrichtszwecken, keine Prognose. Planungsstand des digitalen Euro: Dezember 2026 (Gesetz noch nicht beschlossen).</footer>
+
+<script>
+(function () {
+  var punkte = { s1: 0, s4: 0 };
+  function setP() { document.getElementById("pkt").textContent = (punkte.s1 + punkte.s4) + " / 17"; }
+  function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function fmt(x) { return x.toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: (x % 1 ? 1 : 0) }); }
+
+  // ===== Station 1 =====
+  var KAT = ["geplant", "nicht geplant", "noch offen"];
+  var S1 = [
+    ["Die Einzelheiten von Offline-Zahlungen kennen nur Zahler und Empfänger.", "geplant"],
+    ["Bargeld bleibt neben dem digitalen Euro gesetzliches Zahlungsmittel.", "geplant"],
+    ["Bedingte Zahlungen, die Nutzer selbst einrichten (z. B. „erst bei Lieferung zahlen“), sind möglich.", "geplant"],
+    ["Beträge über der Haltegrenze fließen automatisch auf das Girokonto.", "geplant"],
+    ["Die EZB legt fest, wofür man digitale Euro ausgeben darf.", "nicht geplant"],
+    ["Der digitale Euro ersetzt Münzen und Banknoten.", "nicht geplant"],
+    ["Das Eurosystem kann Online-Zahlungen einer bestimmten Person zuordnen.", "nicht geplant"],
+    ["Guthaben in digitalen Euro werden verzinst – positiv oder negativ.", "nicht geplant"],
+    ["Wie hoch die Haltegrenze pro Person genau ist.", "noch offen"],
+    ["Wie weit der Datenschutz bei Online-Zahlungen reicht.", "noch offen"],
+    ["Wie hoch die Entgelte sind, die Händler zahlen müssen.", "noch offen"],
+    ["Ob das Gesetz zum digitalen Euro beschlossen wird und wann er kommt.", "noch offen"]
+  ];
+  var s1 = document.getElementById("s1"), rows1 = [];
+  mischen(S1).forEach(function (it) {
+    var r = document.createElement("div"); r.className = "row";
+    var t = document.createElement("div"); t.className = "text"; t.textContent = it[0];
+    var s = document.createElement("select"); s.innerHTML = '<option value="">– bitte wählen –</option>' + mischen(KAT).map(function (k) { return '<option>' + k + '</option>'; }).join("");
+    r.appendChild(t); r.appendChild(s); s1.appendChild(r); rows1.push([r, s, it[1]]);
+  });
+  document.getElementById("s1b").addEventListener("click", function () {
+    var ok = 0;
+    rows1.forEach(function (x) { x[0].classList.remove("right", "wrong"); if (!x[1].value) return; if (x[1].value === x[2]) { ok++; x[0].classList.add("right"); } else x[0].classList.add("wrong"); });
+    punkte.s1 = ok; setP();
+    var fb = document.getElementById("s1fb"); fb.classList.add("zeigen");
+    fb.textContent = ok === 12 ? "Alles richtig! Achte im Gespräch darauf: „nicht geplant“ heißt, dass es nach dem Gesetzentwurf und den Aussagen der EZB nicht vorgesehen ist – Kritiker bezweifeln teils, dass das dauerhaft so bleibt." : ok + " von 12 richtig. Rot markierte Aussagen noch einmal mit M4 vergleichen.";
+  });
+
+  // ===== Station 2: Modell =====
+  var N = 10000, EINL = 100e6, PUF = 25e6;
+  var st = { lage: "n", zins: "0", wf: "1" };
+  function seg(id) { var el = document.getElementById(id); el.addEventListener("click", function (e) { if (e.target.tagName !== "BUTTON") return; el.querySelectorAll("button").forEach(function (b) { b.classList.remove("gewaehlt"); }); e.target.classList.add("gewaehlt"); st[id] = e.target.dataset.v; calc(); }); }
+  seg("lage"); seg("zins"); seg("wf");
+  function setSeg(id, v) { st[id] = v; document.getElementById(id).querySelectorAll("button").forEach(function (b) { b.classList.toggle("gewaehlt", b.dataset.v === v); }); }
+  var H = document.getElementById("h"), HK = document.getElementById("hk"), U = document.getElementById("u");
+  [H, HK, U].forEach(function (el) { el.addEventListener("input", calc); });
+  var cur = {};
+  function rechne() {
+    var krise = st.lage === "k";
+    var wunsch = krise ? 10000 : (st.zins === "1" ? 7000 : (st.wf === "0" ? 1500 : 500));
+    var u = krise ? Math.max(80, +U.value) : +U.value;
+    var grenze = HK.checked ? Infinity : +H.value;
+    var halt = Math.min(wunsch, grenze);
+    var ab = N * (u / 100) * halt;
+    return { krise: krise, wunsch: wunsch, u: u, grenze: grenze, halt: halt, ab: ab, puf: Math.max(0, PUF - ab), luecke: Math.max(0, ab - PUF / 2), d: (u / 100) * halt / 10000 };
+  }
+  function mio(x) { return fmt(Math.round(x / 1e5) / 10) + " Mio. €"; }
+  function calc() {
+    document.getElementById("hv").textContent = HK.checked ? "keine" : (+H.value).toLocaleString("de-DE") + " €";
+    H.disabled = HK.checked;
+    document.getElementById("uv").textContent = U.value + " %";
+    var c = rechne(); cur = c;
+    document.getElementById("k1").textContent = mio(c.ab);
+    document.getElementById("k1b").textContent = fmt(Math.round(c.ab / EINL * 1000) / 10) + " % der Einlagen";
+    document.getElementById("k2").textContent = mio(c.puf);
+    document.getElementById("k3").textContent = c.halt.toLocaleString("de-DE") + " €";
+    document.getElementById("k3b").textContent = (c.krise ? "Krise: " : "") + c.u + " % der Kunden nutzen eine Wallet";
+    document.getElementById("k4").textContent = mio(c.luecke);
+    var a = document.getElementById("amp"), t;
+    if (c.ab <= PUF / 2) { a.className = "ampel g"; t = "Grün: Der Puffer reicht locker, die Kreditvergabe bleibt unberührt."; }
+    else if (c.ab <= PUF) { a.className = "ampel y"; t = "Gelb: Der Puffer schmilzt stark – die Bank muss sich teurer finanzieren oder weniger Kredite vergeben."; }
+    else { a.className = "ampel r"; t = "Rot: Der Abfluss übersteigt den Puffer – ohne Hilfe der Zentralbank droht ein Engpass (Bank-Run)."; }
+    document.getElementById("ampt").textContent = t; cur.ampel = t.split(":")[0];
+    zeichne(c); geld();
+  }
+  function zeichne(c) {
+    var w = 220, x0 = 110, max = 100e6, sv = document.getElementById("chart");
+    function bar(y, lab, v, col, txt) { var bw = Math.max(0, Math.min(v, max)) / max * w; return '<text x="0" y="' + (y + 14) + '" font-size="12">' + lab + '</text><rect x="' + x0 + '" y="' + y + '" width="' + bw + '" height="20" fill="' + col + '" rx="3"/><text x="' + (x0 + bw + 4) + '" y="' + (y + 14) + '" font-size="11">' + txt + '</text>'; }
+    sv.innerHTML = bar(4, "Einlagen vorher", EINL, "#9DB8D2", "100 Mio.") + bar(30, "Einlagen nachher", EINL - Math.min(c.ab, EINL), "#1F4E79", mio(EINL - Math.min(c.ab, EINL))) +
+      bar(62, "Puffer vorher", PUF, "#BFD9C6", "25 Mio.") + bar(88, "Puffer nachher", c.puf, "#1E7B3A", mio(c.puf)) +
+      bar(120, "Lücke", c.luecke, "#B3261E", mio(c.luecke));
+  }
+  document.querySelectorAll(".presets button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = b.dataset.p;
+      HK.checked = (p === "3" || p === "4"); H.value = 3000; U.value = 30;
+      setSeg("lage", (p === "2" || p === "3") ? "k" : "n"); setSeg("zins", p === "4" ? "1" : "0"); setSeg("wf", p === "5" ? "0" : "1");
+      calc();
+    });
+  });
+  var nr = 0;
+  document.getElementById("log").addEventListener("click", function () {
+    nr++;
+    var e = (cur.krise ? "Krise" : "Normalfall") + ", Grenze " + (HK.checked ? "keine" : (+H.value).toLocaleString("de-DE") + " €") + ", Nutzer " + cur.u + " %, Zinsen " + (st.zins === "1" ? "1 %" : "keine") + ", Wasserfall " + (st.wf === "1" ? "an" : "aus");
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + nr + "</td><td class='kpi-log'>" + e + "</td><td>" + mio(cur.ab) + "</td><td>" + mio(cur.puf) + "</td><td>" + mio(cur.luecke) + "</td><td>" + cur.ampel + "</td>";
+    document.getElementById("logt").appendChild(tr);
+    var hidden = document.createElement("div"); hidden.className = "kpi"; hidden.style.display = "none";
+    hidden.textContent = "Szenario " + nr + ": " + e + " → Abfluss " + mio(cur.ab) + ", Puffer " + mio(cur.puf) + ", Lücke " + mio(cur.luecke) + ", " + cur.ampel;
+    document.getElementById("logt").parentNode.appendChild(hidden);
+  });
+
+  // ===== Station 3 =====
+  var R = document.getElementById("r"), D = document.getElementById("d"), DK = document.getElementById("dk");
+  [R, D].forEach(function (el) { el.addEventListener("input", geld); });
+  DK.addEventListener("change", function () { D.disabled = !DK.checked; geld(); });
+  function geld() {
+    var r = +R.value / 100, d = DK.checked ? +D.value / 100 : Math.round((cur.d || 0) * 1000) / 1000;
+    if (!DK.checked) D.value = Math.round(d * 100);
+    document.getElementById("rv").textContent = R.value + " %";
+    document.getElementById("dv").textContent = fmt(Math.round(d * 1000) / 10) + " %" + (DK.checked ? "" : " (aus der Simulation)");
+    var ohne = 1000 / r, mit = 1000 / (1 - (1 - r) * (1 - d));
+    document.getElementById("g1").textContent = Math.round(ohne).toLocaleString("de-DE") + " €";
+    document.getElementById("g2").textContent = Math.round(mit).toLocaleString("de-DE") + " €";
+    document.getElementById("g3").textContent = "das sind " + fmt(Math.round(mit / ohne * 1000) / 10) + " % des Werts ohne Abfluss";
+    var w = 290, x0 = 120, sv = document.getElementById("chart2"), m = ohne;
+    sv.innerHTML = '<text x="0" y="22" font-size="12">ohne digitalen Euro</text><rect x="' + x0 + '" y="8" width="' + w + '" height="22" fill="#9DB8D2" rx="3"/>' +
+      '<text x="0" y="64" font-size="12">mit digitalem Euro</text><rect x="' + x0 + '" y="50" width="' + (mit / m * w) + '" height="22" fill="#1F4E79" rx="3"/>';
+  }
+
+  // ===== Station 4 =====
+  var S4 = [
+    ["Was passiert in der Bankenkrise, wenn es keine Haltegrenze gibt (Szenario C)?",
+      ["Der Abfluss übersteigt den Puffer deutlich, ohne Hilfe der Zentralbank droht ein Engpass.", "Der Abfluss bleibt klein, weil die meisten Kunden ihr Geld lieber auf dem Konto lassen.", "Der Abfluss ist genauso hoch wie mit einer Haltegrenze von 3.000 € pro Kunde."], 0,
+      "Ohne Grenze würden in der Panik 80 % der Kunden ihr ganzes Guthaben tauschen: 80 Mio. € Abfluss bei nur 25 Mio. € Puffer."],
+    ["Welche Wirkung hätte eine Verzinsung von 1 % im Normalfall ohne Haltegrenze (Szenario D)?",
+      ["Viele nutzen den digitalen Euro zum Sparen, der Abfluss steigt auf ein Vielfaches.", "Kaum etwas ändert sich, weil 1 % Zinsen für Sparer viel zu wenig Anreiz bieten.", "Der Abfluss sinkt, weil Kunden ihr Geld nun lieber bei der Musterbank anlegen."], 0,
+      "Mit Zinsen wird der digitale Euro zur Sparanlage: 21 Mio. € statt 1,5 Mio. € Abfluss. Deshalb ist keine Verzinsung geplant."],
+    ["Warum ist der Abfluss mit Wasserfall kleiner als ohne (Szenario A und E)?",
+      ["Niemand muss einen Puffer in der Wallet halten, Überschüsse fließen aufs Konto zurück.", "Mit Wasserfall dürfen nur noch wenige Kunden überhaupt eine Wallet eröffnen.", "Der Wasserfall verbietet Zahlungen in digitalen Euro oberhalb von 500 € am Tag."], 0,
+      "Ohne Wasserfall müsste man vorsorglich mehr digitale Euro halten, damit eingehende Zahlungen nicht an der Grenze scheitern."],
+    ["Was zeigt Station 3, wenn mehr Geld in digitale Euro fließt?",
+      ["Der Endwert der Einlagen sinkt, weil bei jeder Kreditrunde Geld aus den Banken abfließt.", "Der Endwert der Einlagen steigt, weil die Zentralbank zusätzliches Geld bereitstellt.", "Der Endwert der Einlagen bleibt gleich, weil digitale Euro auch Einlagen der Banken sind."], 0,
+      "Digitale Euro sind Zentralbankgeld in der Hand der Bürger – wie Bargeld fehlen sie den Banken als Einlage."],
+    ["Welcher Zielkonflikt zeigt sich bei der Höhe der Haltegrenze?",
+      ["Eine niedrige Grenze schützt die Banken, macht den digitalen Euro aber weniger nützlich.", "Eine hohe Grenze schützt die Banken, macht den digitalen Euro aber weniger sicher.", "Eine niedrige Grenze schützt die Daten, macht den digitalen Euro aber teurer für alle."], 0,
+      "Je höher die Grenze, desto größer das Risiko eines schnellen Abflusses – je niedriger, desto geringer der Nutzen für Verbraucher (vgl. M3)."]
+  ];
+  var s4 = document.getElementById("s4");
+  mischen(S4).forEach(function (q) {
+    var f = document.createElement("div"); f.className = "frage";
+    f.innerHTML = '<div class="q">' + q[0] + '</div>';
+    var w = document.createElement("div"); w.className = "wahl";
+    var fb = document.createElement("div"); fb.className = "fb";
+    var opts = q[1].map(function (t, i) { return [t, i === q[2]]; });
+    mischen(opts).forEach(function (o) {
+      var b = document.createElement("button"); b.textContent = o[0];
+      b.addEventListener("click", function () {
+        w.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+        if (o[1]) { b.classList.add("ok"); punkte.s4++; setP(); fb.textContent = "Richtig. " + q[3]; }
+        else { b.classList.add("no"); w.querySelectorAll("button").forEach(function (x, i) { if (x.dataset.k === "1") x.classList.add("loes"); }); fb.textContent = "Nicht ganz. " + q[3]; }
+        fb.classList.add("zeigen");
+      });
+      if (o[1]) b.dataset.k = "1";
+      w.appendChild(b);
+    });
+    f.appendChild(w); f.appendChild(fb); s4.appendChild(f);
+  });
+
+  calc(); setP();
+})();
+</script>
+<!-- ===== Ergebnis speichern (Download für IServ, keine Datenübertragung) ===== -->
+<style>
+.esv{max-width:980px;margin:28px auto 40px;padding:16px 20px;border:2px dashed #1f4e79;border-radius:14px;background:#f4f8fc;font-family:Calibri,Arial,sans-serif;color:#17223b}
+.esv h3{margin:0 0 6px;font-size:1.15em}
+.esv p{margin:4px 0}
+.esv .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.esv input{font:inherit;padding:7px 10px;border:1px solid #9db8d2;border-radius:8px;min-width:12em}
+.esv button{font:inherit;font-weight:700;background:#1f4e79;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
+.esv small{color:#555}
+.esv .esv-msg{font-weight:700;color:#2e7d4f}
+@media (max-width:600px){.esv{margin:20px 12px}.esv input{min-width:0;width:100%}}
+</style>
+<div class="esv" id="esv">
+<h3>Ergebnis speichern</h3>
+<p>Wenn du fertig bist: Trage deinen Namen ein und speichere dein Ergebnis. Lade die Datei anschließend in IServ bei der Aufgabe hoch.</p>
+<div class="row2">
+<input type="text" id="esv-name" placeholder="Vorname Nachname" aria-label="Name">
+<input type="text" id="esv-kurs" placeholder="Klasse / Kurs" aria-label="Klasse oder Kurs">
+<button type="button" id="esv-btn">Ergebnis speichern</button>
+</div>
+<p class="esv-msg" id="esv-msg"></p>
+<small>Die Datei wird nur auf deinem Gerät gespeichert. Es werden keine Daten verschickt.</small>
+</div>
+<script>
+(function(){
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+function ctxText(el){var c=el.closest(".qq,.card,.karte,.szene,.ampel,.sort,.row,.station,.panel,.task,section,li");if(!c)return"";var q=c.querySelector("b,h3,h4,.sz,.text,p,span");return q?clean(q.textContent).slice(0,220):"";}
+function labelFor(el){if(el.id){var l=document.querySelector('label[for="'+el.id+'"]');if(l)return clean(l.textContent);}var p=el.closest("label,.sl,.slider,.panel,div");if(p){var lb=p.querySelector("label");if(lb)return clean(lb.textContent);return clean(p.textContent).slice(0,120);}return el.id||"Eingabe";}
+function sammeln(){
+ var teile=[],roots=document.querySelectorAll("main section, .station, .panel");
+ if(!roots.length)roots=[document.body];
+ var gesehen=new Set();
+ Array.prototype.forEach.call(roots,function(sec){
+  if(sec.closest("#esv")||gesehen.has(sec))return;gesehen.add(sec);
+  var h=sec.querySelector("h2,h3"),eintr=[];
+  sec.querySelectorAll('input[type="range"],input[type="number"],input[type="text"],textarea').forEach(function(i){if(i.closest("#esv")||!clean(i.value))return;eintr.push(["Eingabe",labelFor(i),clean(i.value)]);});
+  sec.querySelectorAll("select").forEach(function(s){if(!s.value)return;var r=s.closest(".row");var st=r&&r.classList.contains("right")?" ✔":r&&r.classList.contains("wrong")?" ✘":"";eintr.push(["Zuordnung",ctxText(s),clean(s.value)+st]);});
+  sec.querySelectorAll("button.sel,button.ok,button.no,button.mi,button.gewaehlt,.gewaehlt").forEach(function(b){if(b.closest("#esv,nav"))return;var st=b.classList.contains("ok")?" ✔":b.classList.contains("no")?" ✘":"";eintr.push(["Auswahl",ctxText(b),clean(b.textContent)+st]);});
+  sec.querySelectorAll(".verdict,.fb,.erklaerung,.kpi,.ziel,.kz").forEach(function(v){var t=clean(v.textContent);if(t&&!v.closest("#esv"))eintr.push(["Rückmeldung","",t.slice(0,400)]);});
+  if(eintr.length)teile.push({titel:h?clean(h.textContent):"Abschnitt",e:eintr});
+ });
+ return teile;}
+document.getElementById("esv-btn").addEventListener("click",function(){
+ var name=clean(document.getElementById("esv-name").value),kurs=clean(document.getElementById("esv-kurs").value),msg=document.getElementById("esv-msg");
+ if(!name){msg.style.color="#b23b2a";msg.textContent="Bitte trage zuerst deinen Namen ein.";return;}
+ var titel=clean((document.querySelector("h1")||{}).textContent||document.title),d=new Date();
+ var pk=document.getElementById("pkt")||document.getElementById("punkte");
+ var datum=d.toLocaleDateString("de-DE")+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+ var t=sammeln(),body="";
+ t.forEach(function(s){body+='<h2>'+esc(s.titel)+'</h2><table><tr><th>Art</th><th>Aufgabe / Bezug</th><th>Meine Eintragung bzw. Rückmeldung</th></tr>';
+  s.e.forEach(function(e){body+='<tr><td>'+esc(e[0])+'</td><td>'+esc(e[1])+'</td><td>'+esc(e[2])+'</td></tr>';});body+='</table>';});
+ if(!body)body='<p>Es wurden noch keine Eintragungen gefunden.</p>';
+ var html='<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ergebnis – '+esc(titel)+'</title><style>body{font-family:Calibri,Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#17223b}h1{font-size:1.4em;margin-bottom:4px}h2{font-size:1.1em;margin:22px 0 6px;color:#1f4e79}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}th{background:#e7f1fb}.kopf{background:#f4f8fc;border:1px solid #9db8d2;border-radius:10px;padding:10px 14px}@media print{body{margin:0}}</style></head><body>'
+  +'<h1>Ergebnis: '+esc(titel)+'</h1><div class="kopf"><b>Name:</b> '+esc(name)+(kurs?' &nbsp;·&nbsp; <b>Klasse/Kurs:</b> '+esc(kurs):'')+'<br><b>Gespeichert am:</b> '+esc(datum)+(pk&&clean(pk.textContent)?'<br><b>Punktestand:</b> '+esc(clean(pk.textContent)):'')+'</div>'+body
+  +'<p style="color:#777;font-size:.85em;margin-top:24px">Automatisch erstellt aus der digitalen Übung. Zum Drucken oder als PDF: Datei öffnen → Drucken.</p></body></html>';
+ var fn=("Ergebnis_"+titel.split(/[:–-]/)[0]+"_"+name+"_"+d.toISOString().slice(0,10)).replace(/[äÄ]/g,"ae").replace(/[öÖ]/g,"oe").replace(/[üÜ]/g,"ue").replace(/ß/g,"ss").replace(/[^A-Za-z0-9_\-]+/g,"_").replace(/_+/g,"_")+".html";
+ var blob=new Blob([html],{type:"text/html"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+ msg.style.color="#2e7d4f";msg.textContent="Gespeichert als „"+fn+"“. Jetzt in IServ hochladen.";});
+})();
+</script>
+<!-- ===== Ende Ergebnis speichern ===== -->
+
+</body>
+</html>
