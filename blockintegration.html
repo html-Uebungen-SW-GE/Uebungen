@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zwei Staaten – zwei Blöcke</title>
+<style>
+  :root { --blau:#1F4E79; --hell:#EAF2FA; --gruen:#1E7B3A; --rot:#B3261E; --gelb:#C99A06; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; background:#F7F9FC; color:#1b1b1b; line-height:1.45; }
+  header { background:var(--blau); color:#fff; padding:16px 24px; }
+  header h1 { margin:0; font-size:1.4rem; } header p { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+  .punkte { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #dde3ea; padding:8px 24px; font-weight:700; color:var(--blau); }
+  main { max-width:1000px; margin:0 auto; padding:18px 16px 10px; }
+  section.station { background:#fff; border:1px solid #dde3ea; border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  h2 { font-size:1.1rem; color:var(--blau); margin:0 0 6px; } h3 { font-size:1rem; margin:10px 0 6px; color:var(--blau); }
+  .auftrag { background:var(--hell); border-radius:8px; padding:8px 12px; font-size:.95rem; margin-bottom:12px; }
+  .row { display:grid; grid-template-columns:1fr 220px; gap:10px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+  .row .text { font-size:.95rem; }
+  .row select { font:inherit; padding:5px; border-radius:6px; border:1px solid #9fb3c8; }
+  .row.right { background:#E5F4EA; border-color:#7cc38f; } .row.wrong { background:#FBEAEA; border-color:#ec9a93; }
+  .btn { font:inherit; font-weight:700; background:var(--blau); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer; margin-top:6px; }
+  .btn.sek { background:#fff; color:var(--blau); border:1px solid var(--blau); font-weight:600; }
+  .btn:disabled { background:#8aa3bb; cursor:default; }
+  .fb { font-size:.9rem; margin-top:8px; padding:6px 10px; border-radius:6px; background:#F4F6F8; display:none; }
+  .fb.zeigen { display:block; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } .row { grid-template-columns:1fr; } }
+  .panel { border:1px solid #e1e6ec; border-radius:10px; padding:12px 14px; background:#fcfdff; }
+  .ctl { margin-bottom:12px; } .ctl label { display:block; font-weight:600; font-size:.93rem; }
+  .ctl input[type=range] { width:100%; }
+  .ctl .val { font-weight:700; color:var(--blau); }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .seg button { font:inherit; font-size:.9rem; padding:5px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .seg button.gewaehlt { background:var(--blau); color:#fff; border-color:var(--blau); }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
+  .kpi { background:#F4F8FC; border-radius:8px; padding:8px 10px; font-size:.88rem; }
+  .kpi b { display:block; font-size:1.25rem; color:var(--blau); }
+  .ampel { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-weight:600; margin:8px 0; }
+  .ampel .dot { width:22px; height:22px; border-radius:50%; flex:none; }
+  .ampel.g { background:#E5F4EA; } .ampel.g .dot { background:var(--gruen); }
+  .ampel.y { background:#FFF6D6; } .ampel.y .dot { background:#E0A800; }
+  .ampel.r { background:#FBEAEA; } .ampel.r .dot { background:var(--rot); }
+  table.log { border-collapse:collapse; width:100%; font-size:.88rem; margin-top:8px; }
+  table.log td, table.log th { border:1px solid #d5dde6; padding:4px 6px; text-align:left; }
+  table.log th { background:var(--hell); }
+  details { margin:10px 0; } summary { cursor:pointer; color:var(--blau); font-weight:600; }
+  .modell { font-size:.88rem; color:#333; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .presets button { font:inherit; font-size:.85rem; padding:4px 10px; border-radius:20px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .presets button:hover { background:#eef4fa; }
+  .frage { border:1px solid #e1e6ec; border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .frage .q { font-weight:600; margin-bottom:6px; }
+  .wahl { display:flex; flex-direction:column; gap:6px; }
+  .wahl button { font:inherit; font-size:.92rem; padding:6px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; text-align:left; }
+  .wahl button:hover:not(:disabled) { background:#eef4fa; }
+  .wahl button:disabled { cursor:default; opacity:.75; }
+  .wahl button.ok { background:#E5F4EA; border-color:var(--gruen); color:var(--gruen); opacity:1; font-weight:600; }
+  .wahl button.no { background:#FBEAEA; border-color:var(--rot); color:var(--rot); opacity:1; font-weight:600; }
+  .wahl button.loes { border:2px dashed var(--gruen); opacity:1; }
+  footer { max-width:1000px; margin:0 auto; padding:0 16px; font-size:.8rem; color:#666; }
+  svg text { font-family:"Segoe UI", Calibri, Arial, sans-serif; }
+</style>
+<style>.row.zl { grid-template-columns: 1fr 150px; }</style>
+</head>
+<body>
+<header>
+  <h1>Zwei Staaten – zwei Blöcke</h1>
+  <p>Klasse 10 Geschichte · West- und Ostintegration, Stalin-Note 1952 · Grundlage: Buch S. 92–95</p>
+</header>
+<div class="punkte">Punkte: <span id="pkt">0 / 33</span></div>
+<main>
+<section class="station">
+  <h2>Station 1: Westintegration oder Ostintegration?</h2>
+  <div class="auftrag">Ordne jeden Begriff dem richtigen deutschen Staat zu. Danach auf „Prüfen“ klicken.</div>
+  <div id="s1"></div><button class="btn" id="s1b">Prüfen</button><div class="fb" id="s1fb"></div>
+</section>
+<section class="station">
+  <h2>Station 2: Zeitleiste 1949–1956</h2>
+  <div class="auftrag">Bringe die Ereignisse in die richtige Reihenfolge: Platz 1 ist das früheste Ereignis. Jeden Platz gibt es nur einmal.</div>
+  <div id="s2"></div><button class="btn" id="s2b">Prüfen</button><div class="fb" id="s2fb"></div>
+</section>
+<section class="station">
+  <h2>Station 3: Die Stalin-Note</h2>
+  <div class="auftrag">Beantworte die Fragen mithilfe von M6 und dem Darstellungstext. Jede Frage hat genau eine richtige Antwort.</div>
+  <div id="s3"></div>
+</section>
+<section class="station">
+  <h2>Station 4: Wer sagt das?</h2>
+  <div class="auftrag">Ordne die Aussagen zu: Stalin-Note (M6), Kurt Schumacher (M7), Konrad Adenauer (M8) oder Antwort der Westmächte (Darstellungstext).</div>
+  <div id="s4"></div><button class="btn" id="s4b">Prüfen</button><div class="fb" id="s4fb"></div>
+</section>
+</main>
+<footer>Übung zum Arbeitsblatt „Zwei Staaten – zwei Blöcke“ (Klasse 10 GE).</footer>
+<script>
+(function () {
+  var P = { s1: 0, s2: 0, s3: 0, s4: 0 };
+  function setP() { document.getElementById("pkt").textContent = (P.s1 + P.s2 + P.s3 + P.s4) + " / 33"; }
+  function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function zuordnung(id, items, kats, key, fbText, cls) {
+    var box = document.getElementById(id), rows = [];
+    mischen(items).forEach(function (it) {
+      var r = document.createElement("div"); r.className = "row" + (cls ? " " + cls : "");
+      var t = document.createElement("div"); t.className = "text"; t.textContent = it[0];
+      var s = document.createElement("select"); s.innerHTML = '<option value="">– bitte wählen –</option>' + (cls ? kats : mischen(kats)).map(function (k) { return '<option>' + k + '</option>'; }).join("");
+      r.appendChild(t); r.appendChild(s); box.appendChild(r); rows.push([r, s, it[1]]);
+    });
+    document.getElementById(id + "b").addEventListener("click", function () {
+      var ok = 0;
+      rows.forEach(function (x) { x[0].classList.remove("right", "wrong"); if (!x[1].value) return; if (x[1].value === x[2]) { ok++; x[0].classList.add("right"); } else x[0].classList.add("wrong"); });
+      P[key] = ok; setP();
+      var fb = document.getElementById(id + "fb"); fb.classList.add("zeigen");
+      fb.textContent = ok === items.length ? fbText : ok + " von " + items.length + " richtig. Prüfe die rot markierten Zeilen noch einmal.";
+    });
+  }
+  zuordnung("s1", [
+    ["Petersberger Abkommen (1949)", "Bundesrepublik"], ["Hilfen des Marshallplans", "Bundesrepublik"], ["Montanunion (EGKS, 1952)", "Bundesrepublik"],
+    ["Deutschlandvertrag (Generalvertrag, 1952)", "Bundesrepublik"], ["Pariser Verträge und NATO-Beitritt (1955)", "Bundesrepublik"], ["Europäische Wirtschaftsgemeinschaft (EWG, 1957)", "Bundesrepublik"],
+    ["Sowjetische Kontrollkommission", "DDR"], ["Rat für gegenseitige Wirtschaftshilfe (RGW, 1950)", "DDR"], ["Verzicht der Sowjetunion auf weitere Reparationen", "DDR"],
+    ["Teilweise Souveränität am 20. September 1955", "DDR"], ["Nationale Volksarmee (NVA, 1956)", "DDR"], ["Warschauer Pakt (1955)", "DDR"]
+  ], ["Bundesrepublik", "DDR"], "s1", "Alles richtig! Beide Staaten wurden wirtschaftlich, politisch und militärisch fest an je eine Supermacht gebunden.");
+  var Z = [["Gründung der Bundesrepublik (Mai 1949)", "1"], ["Petersberger Abkommen (November 1949)", "2"], ["Aufnahme der DDR in den RGW (September 1950)", "3"], ["Stalin-Note (März 1952)", "4"],
+    ["Vertrag über die Montanunion tritt in Kraft (Juli 1952)", "5"], ["NATO-Beitritt der Bundesrepublik (6. Mai 1955)", "6"], ["Gründung des Warschauer Pakts (14. Mai 1955)", "7"], ["Gründung der Nationalen Volksarmee (1956)", "8"]];
+  zuordnung("s2", Z, ["1", "2", "3", "4", "5", "6", "7", "8"], "s2", "Alles richtig! Zwischen NATO-Beitritt und Warschauer Pakt lagen nur acht Tage.", "zl");
+  var S3 = [
+    ["Was schlug die Stalin-Note für Deutschland vor?", ["einen einheitlichen, neutralen Staat ohne fremde Truppen und ohne Bündnisse", "zwei deutsche Staaten, die beide Mitglied im Warschauer Pakt werden", "einen einheitlichen Staat, der Mitglied der NATO und der EWG wird"], "M6, Z. 3–17: Einheit, Abzug aller Truppen, keine Militärbündnisse."],
+    ["Was verlangten die Westmächte in ihrer Antwort zuerst?", ["freie Wahlen in ganz Deutschland unter Aufsicht der Vereinten Nationen", "den sofortigen Abzug aller amerikanischen Soldaten aus Westdeutschland", "eine gemeinsame Armee aus Soldaten der Bundesrepublik und der DDR"], "Darstellungstext Z. 113–119: Erst freie Wahlen und freie Bündniswahl – das lehnte Stalin ab."],
+    ["Warum hielten viele im Westen die Note für einen Vorwand?", ["Sie kam genau, als die Westintegration der Bundesrepublik voranschritt.", "Stalin hatte vorher schon freie Wahlen in der DDR durchführen lassen.", "Die Note wurde erst Jahre nach dem NATO-Beitritt der Bundesrepublik geschickt."], "Z. 120–123: Der Vorschlag sollte die Westbindung stören."],
+    ["Welche Haltung vertrat Kurt Schumacher (M7)?", ["Man muss ernsthaft prüfen, ob die Note eine Einheit in Freiheit ermöglicht.", "Man soll die Note sofort ablehnen, weil die Westbindung Vorrang hat.", "Man soll die Note annehmen, auch ohne freie und kontrollierte Wahlen."], "Schumacher wollte nichts unversucht lassen und schlug kontrollierte Wahlen vor."],
+    ["Warum ist M8 für die Frage „verpasste Chance?“ nur begrenzt aussagekräftig?", ["Adenauer schrieb 1968 im Rückblick und rechtfertigte seine eigene Politik.", "Adenauer schrieb den Text als Zeitzeuge aus der Sicht der DDR-Regierung.", "Der Text stammt von Stalin und zeigt nur die Sicht der Sowjetunion."], "Memoiren sind Rückblicke: Der Verfasser verteidigt seine damaligen Entscheidungen."]
+  ];
+  var s3 = document.getElementById("s3");
+  mischen(S3).forEach(function (q) {
+    var f = document.createElement("div"); f.className = "frage"; f.innerHTML = '<div class="q">' + q[0] + '</div>';
+    var w = document.createElement("div"); w.className = "wahl"; var fb = document.createElement("div"); fb.className = "fb";
+    mischen(q[1].map(function (t, i) { return [t, i === 0]; })).forEach(function (o) {
+      var b = document.createElement("button"); b.textContent = o[0]; if (o[1]) b.dataset.k = "1";
+      b.addEventListener("click", function () {
+        w.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+        if (o[1]) { b.classList.add("ok"); P.s3++; setP(); fb.textContent = "Richtig. " + q[2]; }
+        else { b.classList.add("no"); w.querySelector('[data-k="1"]').classList.add("loes"); fb.textContent = "Nicht ganz. " + q[2]; }
+        fb.classList.add("zeigen");
+      });
+      w.appendChild(b);
+    });
+    f.appendChild(w); f.appendChild(fb); s3.appendChild(f);
+  });
+  zuordnung("s4", [
+    ["Alle Truppen der Besatzungsmächte sollen Deutschland verlassen.", "Stalin-Note"], ["Deutschland darf keinem Militärbündnis beitreten.", "Stalin-Note"],
+    ["Man muss prüfen, ob die Note eine Wiedervereinigung in Freiheit ermöglicht.", "Schumacher"], ["Eine Kommission aus neutralen Staaten soll die Wahlen kontrollieren.", "Schumacher"],
+    ["Die Note soll die Einigung Europas verhindern.", "Adenauer"], ["Ein neutrales Deutschland könnte sein Gebiet nicht selbst verteidigen.", "Adenauer"],
+    ["Zuerst muss es freie Wahlen unter Aufsicht der UNO geben.", "Westmächte"], ["Deutschland soll frei entscheiden, ob es einem Bündnis beitritt.", "Westmächte"]
+  ], ["Stalin-Note", "Schumacher", "Adenauer", "Westmächte"], "s4", "Alles richtig! Schumacher setzte auf Verhandlungen, Adenauer auf Westbindung.");
+  setP();
+})();
+</script>
+</body>
+</html>
