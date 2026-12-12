@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weihnachtsmarkt-Ökonomie</title>
+<style>
+  :root { --blau:#1F4E79; --hell:#EAF2FA; --gruen:#1E7B3A; --rot:#B3261E; --gelb:#C99A06; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; background:#F7F9FC; color:#1b1b1b; line-height:1.45; }
+  header { background:var(--blau); color:#fff; padding:16px 24px; }
+  header h1 { margin:0; font-size:1.4rem; } header p { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+  .punkte { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #dde3ea; padding:8px 24px; font-weight:700; color:var(--blau); }
+  main { max-width:1000px; margin:0 auto; padding:18px 16px 10px; }
+  section.station { background:#fff; border:1px solid #dde3ea; border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  h2 { font-size:1.1rem; color:var(--blau); margin:0 0 6px; } h3 { font-size:1rem; margin:10px 0 6px; color:var(--blau); }
+  .auftrag { background:var(--hell); border-radius:8px; padding:8px 12px; font-size:.95rem; margin-bottom:12px; }
+  .row { display:grid; grid-template-columns:1fr 220px; gap:10px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+  .row .text { font-size:.95rem; }
+  .row select { font:inherit; padding:5px; border-radius:6px; border:1px solid #9fb3c8; }
+  .row.right { background:#E5F4EA; border-color:#7cc38f; } .row.wrong { background:#FBEAEA; border-color:#ec9a93; }
+  .btn { font:inherit; font-weight:700; background:var(--blau); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer; margin-top:6px; }
+  .btn.sek { background:#fff; color:var(--blau); border:1px solid var(--blau); font-weight:600; }
+  .btn:disabled { background:#8aa3bb; cursor:default; }
+  .fb { font-size:.9rem; margin-top:8px; padding:6px 10px; border-radius:6px; background:#F4F6F8; display:none; }
+  .fb.zeigen { display:block; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } .row { grid-template-columns:1fr; } }
+  .panel { border:1px solid #e1e6ec; border-radius:10px; padding:12px 14px; background:#fcfdff; }
+  .ctl { margin-bottom:12px; } .ctl label { display:block; font-weight:600; font-size:.93rem; }
+  .ctl input[type=range] { width:100%; }
+  .ctl .val { font-weight:700; color:var(--blau); }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .seg button { font:inherit; font-size:.9rem; padding:5px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .seg button.gewaehlt { background:var(--blau); color:#fff; border-color:var(--blau); }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
+  .kpi { background:#F4F8FC; border-radius:8px; padding:8px 10px; font-size:.88rem; }
+  .kpi b { display:block; font-size:1.25rem; color:var(--blau); }
+  .ampel { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-weight:600; margin:8px 0; }
+  .ampel .dot { width:22px; height:22px; border-radius:50%; flex:none; }
+  .ampel.g { background:#E5F4EA; } .ampel.g .dot { background:var(--gruen); }
+  .ampel.y { background:#FFF6D6; } .ampel.y .dot { background:#E0A800; }
+  .ampel.r { background:#FBEAEA; } .ampel.r .dot { background:var(--rot); }
+  table.log { border-collapse:collapse; width:100%; font-size:.88rem; margin-top:8px; }
+  table.log td, table.log th { border:1px solid #d5dde6; padding:4px 6px; text-align:left; }
+  table.log th { background:var(--hell); }
+  details { margin:10px 0; } summary { cursor:pointer; color:var(--blau); font-weight:600; }
+  .modell { font-size:.88rem; color:#333; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .presets button { font:inherit; font-size:.85rem; padding:4px 10px; border-radius:20px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .presets button:hover { background:#eef4fa; }
+  .frage { border:1px solid #e1e6ec; border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .frage .q { font-weight:600; margin-bottom:6px; }
+  .wahl { display:flex; flex-direction:column; gap:6px; }
+  .wahl button { font:inherit; font-size:.92rem; padding:6px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; text-align:left; }
+  .wahl button:hover:not(:disabled) { background:#eef4fa; }
+  .wahl button:disabled { cursor:default; opacity:.75; }
+  .wahl button.ok { background:#E5F4EA; border-color:var(--gruen); color:var(--gruen); opacity:1; font-weight:600; }
+  .wahl button.no { background:#FBEAEA; border-color:var(--rot); color:var(--rot); opacity:1; font-weight:600; }
+  .wahl button.loes { border:2px dashed var(--gruen); opacity:1; }
+  footer { max-width:1000px; margin:0 auto; padding:0 16px; font-size:.8rem; color:#666; }
+  svg text { font-family:"Segoe UI", Calibri, Arial, sans-serif; }
+</style>
+<style>
+ header { background:#7A1F1F; }
+ .schaetz { display:grid; grid-template-columns:1fr 150px 210px; gap:8px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+ .schaetz input, .kalk input, .spiel input[type=number] { font:inherit; padding:5px 8px; border:1px solid #9fb3c8; border-radius:6px; width:120px; }
+ .schaetz.right { background:#E5F4EA; border-color:#7cc38f; } .schaetz.wrong { background:#FBEAEA; border-color:#ec9a93; }
+ table.kalk { border-collapse:collapse; width:100%; font-size:.92rem; }
+ table.kalk td, table.kalk th { border:1px solid #d5dde6; padding:5px 7px; text-align:left; }
+ table.kalk th { background:#EAF2FA; }
+ .bar { height:12px; background:#1F4E79; border-radius:3px; } .bar.m { background:#C99A06; }
+ .lage { background:#FFF6D6; border-radius:8px; padding:8px 12px; margin:8px 0; }
+ @media (max-width:760px) { .schaetz { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Weihnachtsmarkt-Ökonomie</h1>
+  <p>Q2 SoWi Zusatzkurs · Glühwein, Pfand und Poller · Modellwerte vereinfacht, keine Prognose</p>
+</header>
+<div class="punkte">Punkte: <span id="pkt">0 / 21</span></div>
+<main>
+<section class="station">
+  <h2>Station 1: Schätzrunde</h2>
+  <div class="auftrag">Schätze aus deiner Erfahrung. Einen Punkt gibt es, wenn deine Schätzung nah genug am echten Wert liegt (Spielraum in Klammern).</div>
+  <div id="s1"></div>
+  <button class="btn" id="s1b">Auflösen</button><div class="fb" id="s1fb"></div>
+</section>
+<section class="station">
+  <h2>Station 2: Was steckt im Glühweinpreis?</h2>
+  <div class="auftrag">Ein Glühwein (0,2 l) kostet 2026 im Schnitt 4,60 €. Verteile den Preis auf die Bestandteile – die Summe muss 4,60 € ergeben. Dann die Modellrechnung anzeigen und auf das Arbeitsblatt übertragen (Aufgabe 1).</div>
+  <table class="kalk" id="kt"><tr><th>Bestandteil</th><th>Meine Schätzung (€)</th><th>Modell</th><th style="width:30%">Vergleich</th></tr></table>
+  <p><b>Summe meiner Schätzung: <span id="ksum">0,00</span> €</b></p>
+  <button class="btn" id="kb">Modellrechnung anzeigen</button><div class="fb" id="kfb"></div>
+  <h3>Zwei Fragen zur Rechnung</h3>
+  <div id="s2q"></div>
+</section>
+<section class="station">
+  <h2>Station 3: Planspiel – dein Glühweinstand</h2>
+  <div class="auftrag">Du betreibst einen Glühweinstand an vier Adventswochenenden. Fixkosten der Saison: 17.600 € (Standgebühr mit Sicherheitsumlage 6.000 €, Personal 4 × 2.400 €, Aufbau 2.000 €). Jede Tasse kostet dich 0,90 € (Wein, Gewürze, Spülen). Dein Stand schafft höchstens 3.000 Tassen pro Wochenende. Lege jedes Wochenende deinen Preis fest – Ziel: möglichst viel Gewinn.</div>
+  <div class="spiel">
+    <div class="lage" id="lage"></div>
+    <div class="ctl"><label for="preis">Dein Preis pro Tasse: <span class="val" id="pv"></span></label><input type="range" id="preis" min="3" max="7" step="0.1" value="4.6"></div>
+    <button class="btn" id="spiel">Wochenende spielen</button> <button class="btn sek" id="neu">Neu starten</button>
+    <table class="log" id="slog"><tr><th>Wochenende</th><th>Preis</th><th>Tassen</th><th>Umsatz ohne MwSt</th><th>Deckungsbeitrag</th></tr></table>
+    <div class="fb" id="sfb"></div>
+  </div>
+  <h3>Zwei Fragen zum Planspiel</h3>
+  <div id="s3q"></div>
+</section>
+<section class="station">
+  <h2>Station 4: Wer profitiert, wer zahlt?</h2>
+  <div class="auftrag">Ordne jede Aussage zu. Grundlage ist M2 auf dem Arbeitsblatt.</div>
+  <div id="s4"></div><button class="btn" id="s4b">Prüfen</button><div class="fb" id="s4fb"></div>
+</section>
+</main>
+<footer>Modellwerte frei gewählt; Zahlen zu Weihnachtsmärkten nach Weihnachtsmarktstudie 2024 (Deutscher Schaustellerbund), bcsd-Befragung 2026, Coupons.de-Preiserhebung 2026. Stand: 11.12.2026.</footer>
+<script>
+(function () {
+  var P = { s1: 0, s2: 0, s3: 0, s3q: 0, s4: 0 };
+  function setP() { var t = 0; for (var k in P) t += P[k]; document.getElementById("pkt").textContent = t + " / 21"; }
+  function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function eur(x, d) { return x.toLocaleString("de-DE", { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d }) + " €"; }
+  function num(v) { return parseFloat(String(v).replace(",", ".")); }
+
+  // Station 1
+  var S1 = [["Wie viel gibt ein Besucher pro Besuchstag auf dem Weihnachtsmarkt aus?", "€", 24.5, 0.2, "24,50 € (Weihnachtsmarktstudie 2024)"],
+    ["Wie viele Besuche zählen die deutschen Weihnachtsmärkte pro Jahr?", "Mio.", 170, 0.2, "rund 170 Millionen"],
+    ["Wie viel Umsatz machen die Weihnachtsmärkte selbst pro Jahr?", "Mrd. €", 4.17, 0.2, "4,17 Milliarden Euro – dazu 4,88 Mrd. € außerhalb der Märkte"],
+    ["Was kostet ein Glühwein 2026 im Durchschnitt?", "€", 4.6, 0.1, "4,60 € (Erhebung in 59 Städten)"],
+    ["Wie viel Prozent ihres Budgets geben Weihnachtsmärkte im Median für Sicherheit aus?", "%", 25, null, "ein Viertel, also 25 % (bcsd-Befragung zur Saison 2025)"]];
+  var s1 = document.getElementById("s1"), r1 = [];
+  mischen(S1).forEach(function (q) {
+    var tol = q[3] === null ? "± 5 Prozentpunkte" : "± " + Math.round(q[3] * 100) + " %";
+    var d = document.createElement("div"); d.className = "schaetz";
+    d.innerHTML = '<div class="text">' + q[0] + ' <small>(' + tol + ')</small></div><div><input type="text" inputmode="decimal"> ' + q[1] + '</div><div class="erg"></div>';
+    s1.appendChild(d); r1.push([d, q]);
+  });
+  document.getElementById("s1b").addEventListener("click", function () {
+    var ok = 0;
+    r1.forEach(function (x) {
+      var v = num(x[0].querySelector("input").value), q = x[1], hit;
+      hit = !isNaN(v) && (q[3] === null ? Math.abs(v - q[2]) <= 5 : Math.abs(v - q[2]) <= q[2] * q[3]);
+      x[0].classList.remove("right", "wrong"); x[0].classList.add(hit ? "right" : "wrong"); if (hit) ok++;
+      x[0].querySelector(".erg").textContent = "Lösung: " + q[4];
+    });
+    P.s1 = ok; setP();
+    var fb = document.getElementById("s1fb"); fb.classList.add("zeigen"); fb.textContent = ok + " von 5 Schätzungen lagen im Spielraum. Vergleicht in der Klasse: Wer lag am nächsten – und warum?";
+  });
+
+  // Station 2
+  var K = [["Wareneinsatz (Wein, Gewürze, Zucker)", 0.60], ["Personal", 1.00], ["Standgebühr inkl. Sicherheitsumlage", 0.55], ["Energie, Spülen, Tassenbruch", 0.30], ["Aufbau, Transport, Deko, Versicherung", 0.35], ["Mehrwertsteuer (19 %)", 0.73], ["Gewinn des Standbetreibers", 1.07]];
+  var kt = document.getElementById("kt"), kin = [];
+  K.forEach(function (k) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + k[0] + "</td><td><input type='text' inputmode='decimal' value='0'></td><td class='mod'>?</td><td class='cmp'></td>";
+    kt.appendChild(tr); kin.push([tr, k]);
+    tr.querySelector("input").addEventListener("input", summe);
+  });
+  function summe() { var s = 0; kin.forEach(function (x) { var v = num(x[0].querySelector("input").value); if (!isNaN(v)) s += v; }); document.getElementById("ksum").textContent = s.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return s; }
+  document.getElementById("kb").addEventListener("click", function () {
+    var s = summe(), fb = document.getElementById("kfb"); fb.classList.add("zeigen");
+    if (Math.abs(s - 4.6) > 0.005) { fb.textContent = "Deine Summe beträgt " + eur(s) + ". Verteile genau 4,60 €, dann erscheint die Modellrechnung."; return; }
+    kin.forEach(function (x) {
+      var v = num(x[0].querySelector("input").value) || 0;
+      x[0].querySelector(".mod").textContent = eur(x[1][1]);
+      x[0].querySelector(".cmp").innerHTML = "<div class='bar' style='width:" + Math.min(100, v / 1.2 * 100) + "%'></div><div class='bar m' style='margin-top:3px;width:" + (x[1][1] / 1.2 * 100) + "%'></div>";
+    });
+    fb.textContent = "Blau: deine Schätzung, gelb: Modell. Rund drei Viertel des Preises sind Kosten und Steuer – der Wein selbst macht nur etwa 13 % aus. Die Modellwerte sind frei gewählt, aber plausibel.";
+  });
+
+  function mcBlock(id, qs, key) {
+    var box = document.getElementById(id);
+    mischen(qs).forEach(function (q) {
+      var f = document.createElement("div"); f.className = "frage"; f.innerHTML = '<div class="q">' + q[0] + '</div>';
+      var w = document.createElement("div"); w.className = "wahl"; var fb = document.createElement("div"); fb.className = "fb";
+      mischen(q[1].map(function (t, i) { return [t, i === 0]; })).forEach(function (o) {
+        var b = document.createElement("button"); b.textContent = o[0]; if (o[1]) b.dataset.k = "1";
+        b.addEventListener("click", function () {
+          w.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+          if (o[1]) { b.classList.add("ok"); P[key]++; setP(); fb.textContent = "Richtig. " + q[2]; }
+          else { b.classList.add("no"); w.querySelector('[data-k="1"]').classList.add("loes"); fb.textContent = "Nicht ganz. " + q[2]; }
+          fb.classList.add("zeigen");
+        });
+        w.appendChild(b);
+      });
+      f.appendChild(w); f.appendChild(fb); box.appendChild(f);
+    });
+  }
+  mcBlock("s2q", [
+    ["Wie viel der 4,60 € ist Mehrwertsteuer?", ["0,73 €, weil die 19 % auf den Preis ohne Steuer aufgeschlagen werden", "0,87 €, weil 19 % direkt vom Endpreis von 4,60 € abgezogen werden", "0,32 €, weil auf Getränke am Stand nur 7 % Steuer anfallen"], "4,60 € ÷ 1,19 = 3,87 € netto; die Differenz von 0,73 € geht an das Finanzamt. Getränke werden mit 19 % besteuert."],
+    ["Warum kann der Stand trotz 1,07 € Gewinn je Tasse Verlust machen?", ["Fixkosten fallen auch an, wenn wegen Regen nur wenige Tassen verkauft werden.", "Die Mehrwertsteuer muss der Betreiber zusätzlich aus eigener Tasche zahlen.", "Der Gewinn je Tasse steigt automatisch, je weniger Tassen verkauft werden."], "Der Gewinn je Tasse gilt nur bei der geplanten Menge; Standgebühr, Personal und Aufbau sind fix."]
+  ], "s2");
+
+  // Station 3 Planspiel
+  var W = [["1. Advent", "Eröffnung, mildes Wetter. Grundnachfrage: 2.000 Tassen, wenn du so viel verlangst wie der Nachbarstand.", 2000, 4.6],
+    ["2. Advent", "Dauerregen – weniger Besucher. Grundnachfrage: 1.600 Tassen.", 1600, 4.6],
+    ["3. Advent", "Frost und Schnee, riesiger Andrang. Grundnachfrage: 3.400 Tassen – mehr, als dein Stand schafft. Der Nachbar erhöht auf 4,80 €.", 3400, 4.8],
+    ["4. Advent", "Der Nachbarstand startet eine Rabattaktion. Grundnachfrage: 2.600 Tassen.", 2600, 4.0]];
+  var FIX = 17600, VK = 0.9, CAP = 3000, wk = 0, sumDB = 0, best = null;
+  var PR = document.getElementById("preis");
+  function zeigeLage() {
+    var l = document.getElementById("lage");
+    if (wk < 4) l.innerHTML = "<b>" + W[wk][0] + ":</b> " + W[wk][1] + " <b>Preis des Nachbarstands: " + eur(W[wk][3]) + "</b>";
+    else l.innerHTML = "<b>Saison beendet.</b> Starte neu, um eine andere Preisstrategie zu testen.";
+    document.getElementById("spiel").disabled = wk >= 4;
+  }
+  PR.addEventListener("input", function () { document.getElementById("pv").textContent = eur(+PR.value); });
+  document.getElementById("pv").textContent = eur(+PR.value);
+  document.getElementById("spiel").addEventListener("click", function () {
+    var p = Math.round(+PR.value * 10) / 10, w = W[wk];
+    var q = Math.round(Math.min(CAP, w[2] * Math.max(0, 1 - 0.25 * (p - w[3]))));
+    var netto = q * p / 1.19, db = netto - q * VK; sumDB += db;
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + w[0] + "</td><td>" + eur(p) + "</td><td>" + q.toLocaleString("de-DE") + (q === CAP ? " (ausverkauft)" : "") + "</td><td>" + eur(netto, 0) + "</td><td>" + eur(db, 0) + "</td>";
+    document.getElementById("slog").appendChild(tr);
+    var h = document.createElement("div"); h.className = "kpi"; h.style.display = "none"; h.textContent = w[0] + ": Preis " + eur(p) + ", " + q + " Tassen, Deckungsbeitrag " + eur(db, 0);
+    document.getElementById("slog").parentNode.appendChild(h);
+    wk++;
+    if (wk === 4) {
+      var g = sumDB - FIX, pts = g >= 10000 ? 3 : g >= 9000 ? 2 : g >= 7000 ? 1 : 0;
+      if (best === null || g > best) { best = g; P.s3 = Math.max(P.s3, pts); setP(); }
+      var fb = document.getElementById("sfb"); fb.classList.add("zeigen");
+      fb.textContent = "Summe der Deckungsbeiträge: " + eur(sumDB, 0) + " − Fixkosten 17.600 € = Gewinn der Saison: " + eur(g, 0) + ". " + (pts === 3 ? "Hervorragend – nahe am bestmöglichen Ergebnis!" : "Bester Durchgang bisher: " + eur(best, 0) + ". Ab 10.000 € gibt es die volle Punktzahl – probiere eine andere Strategie.");
+      var h2 = document.createElement("div"); h2.className = "kpi"; h2.style.display = "none"; h2.textContent = "Saisongewinn: " + eur(g, 0);
+      document.getElementById("slog").parentNode.appendChild(h2);
+    }
+    zeigeLage();
+  });
+  document.getElementById("neu").addEventListener("click", function () {
+    wk = 0; sumDB = 0; var t = document.getElementById("slog");
+    while (t.rows.length > 1) t.deleteRow(1);
+    document.getElementById("sfb").classList.remove("zeigen"); zeigeLage();
+  });
+  zeigeLage();
+  mcBlock("s3q", [
+    ["Warum lohnt sich am 3. Advent ein deutlich höherer Preis?", ["Die Nachfrage übersteigt die Kapazität – ein niedriger Preis verschenkt Umsatz.", "Bei Frost steigen die Kosten für den Wein so stark, dass man sie weitergeben muss.", "Der Nachbarstand hat am 3. Advent geschlossen, deshalb fehlt jede Konkurrenz."], "Bei Knappheit bestimmt die Kapazität die Menge; der Preis kann steigen, bis die Nachfrage zur Kapazität passt."],
+    ["Was zeigt das Planspiel über die Rabattaktion des Nachbarn am 4. Advent?", ["Ein Preiskampf lohnt nicht: Wer den Nachbarn unterbietet, verliert Deckungsbeitrag.", "Man muss den Nachbarn unterbieten, sonst verkauft man keine einzige Tasse mehr.", "Der Preis des Nachbarn hat auf den eigenen Absatz keinerlei Einfluss."], "Die Kunden reagieren auf den Preisunterschied (Preiselastizität), aber nicht vollständig: Unter 4,00 € zu gehen bringt mehr Tassen, aber weniger Deckungsbeitrag."]
+  ], "s3q");
+
+  // Station 4
+  var KAT = ["Schaustellerbetriebe", "Stadt als Veranstalter", "Handel, Gastronomie, Hotels"];
+  var S4 = [["erzielen in der Adventszeit etwa ein Drittel ihres Jahresumsatzes", KAT[0]], ["müssen Aushilfen mindestens den Mindestlohn zahlen", KAT[0]], ["zahlen eine Standgebühr an den Veranstalter", KAT[0]],
+    ["trägt meist die Kosten für Poller und Sicherheitspersonal", KAT[1]], ["nimmt die Standgebühren ein", KAT[1]], ["organisiert Reinigung und Müllentsorgung des Markts", KAT[1]],
+    ["profitieren von 4,88 Milliarden Euro Ausgaben außerhalb der Märkte", KAT[2]], ["verzeichnen mehr Übernachtungen von Touristen", KAT[2]], ["gewinnen Kundschaft, ohne für die Sicherheit des Markts zu zahlen", KAT[2]]];
+  var s4 = document.getElementById("s4"), r4 = [];
+  mischen(S4).forEach(function (it) {
+    var r = document.createElement("div"); r.className = "row";
+    r.innerHTML = '<div class="text">' + it[0] + '</div>';
+    var s = document.createElement("select"); s.innerHTML = '<option value="">– bitte wählen –</option>' + mischen(KAT).map(function (k) { return "<option>" + k + "</option>"; }).join("");
+    r.appendChild(s); s4.appendChild(r); r4.push([r, s, it[1]]);
+  });
+  document.getElementById("s4b").addEventListener("click", function () {
+    var ok = 0;
+    r4.forEach(function (x) { x[0].classList.remove("right", "wrong"); if (!x[1].value) return; if (x[1].value === x[2]) { ok++; x[0].classList.add("right"); } else x[0].classList.add("wrong"); });
+    P.s4 = ok; setP();
+    var fb = document.getElementById("s4fb"); fb.classList.add("zeigen");
+    fb.textContent = ok === 9 ? "Alles richtig! Auffällig: Handel und Hotels profitieren, ohne die Sicherheitskosten zu tragen – ein Argument in der Diskussion um Zuschüsse." : ok + " von 9 richtig. Prüfe die rot markierten Aussagen mit M2.";
+  });
+  setP();
+})();
+</script>
+<!-- ===== Ergebnis speichern (Download für IServ, keine Datenübertragung) ===== -->
+<style>
+.esv{max-width:980px;margin:28px auto 40px;padding:16px 20px;border:2px dashed #1f4e79;border-radius:14px;background:#f4f8fc;font-family:Calibri,Arial,sans-serif;color:#17223b}
+.esv h3{margin:0 0 6px;font-size:1.15em}
+.esv p{margin:4px 0}
+.esv .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.esv input{font:inherit;padding:7px 10px;border:1px solid #9db8d2;border-radius:8px;min-width:12em}
+.esv button{font:inherit;font-weight:700;background:#1f4e79;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
+.esv small{color:#555}
+.esv .esv-msg{font-weight:700;color:#2e7d4f}
+@media (max-width:600px){.esv{margin:20px 12px}.esv input{min-width:0;width:100%}}
+</style>
+<div class="esv" id="esv">
+<h3>Ergebnis speichern</h3>
+<p>Wenn du fertig bist: Trage deinen Namen ein und speichere dein Ergebnis. Lade die Datei anschließend in IServ bei der Aufgabe hoch.</p>
+<div class="row2">
+<input type="text" id="esv-name" placeholder="Vorname Nachname" aria-label="Name">
+<input type="text" id="esv-kurs" placeholder="Klasse / Kurs" aria-label="Klasse oder Kurs">
+<button type="button" id="esv-btn">Ergebnis speichern</button>
+</div>
+<p class="esv-msg" id="esv-msg"></p>
+<small>Die Datei wird nur auf deinem Gerät gespeichert. Es werden keine Daten verschickt.</small>
+</div>
+<script>
+(function(){
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+function ctxText(el){var c=el.closest(".qq,.card,.karte,.szene,.ampel,.sort,.row,.station,.panel,.task,section,li");if(!c)return"";var q=c.querySelector("b,h3,h4,.sz,.text,p,span");return q?clean(q.textContent).slice(0,220):"";}
+function labelFor(el){if(el.id){var l=document.querySelector('label[for="'+el.id+'"]');if(l)return clean(l.textContent);}var p=el.closest("label,.sl,.slider,.panel,div");if(p){var lb=p.querySelector("label");if(lb)return clean(lb.textContent);return clean(p.textContent).slice(0,120);}return el.id||"Eingabe";}
+function sammeln(){
+ var teile=[],roots=document.querySelectorAll("main section, .station, .panel");
+ if(!roots.length)roots=[document.body];
+ var gesehen=new Set();
+ Array.prototype.forEach.call(roots,function(sec){
+  if(sec.closest("#esv")||gesehen.has(sec))return;gesehen.add(sec);
+  var h=sec.querySelector("h2,h3"),eintr=[];
+  sec.querySelectorAll('input[type="range"],input[type="number"],input[type="text"],textarea').forEach(function(i){if(i.closest("#esv")||!clean(i.value))return;eintr.push(["Eingabe",labelFor(i),clean(i.value)]);});
+  sec.querySelectorAll("select").forEach(function(s){if(!s.value)return;var r=s.closest(".row");var st=r&&r.classList.contains("right")?" ✔":r&&r.classList.contains("wrong")?" ✘":"";eintr.push(["Zuordnung",ctxText(s),clean(s.value)+st]);});
+  sec.querySelectorAll("button.sel,button.ok,button.no,button.mi,button.gewaehlt,.gewaehlt").forEach(function(b){if(b.closest("#esv,nav"))return;var st=b.classList.contains("ok")?" ✔":b.classList.contains("no")?" ✘":"";eintr.push(["Auswahl",ctxText(b),clean(b.textContent)+st]);});
+  sec.querySelectorAll(".verdict,.fb,.erklaerung,.kpi,.ziel,.kz").forEach(function(v){var t=clean(v.textContent);if(t&&!v.closest("#esv"))eintr.push(["Rückmeldung","",t.slice(0,400)]);});
+  if(eintr.length)teile.push({titel:h?clean(h.textContent):"Abschnitt",e:eintr});
+ });
+ return teile;}
+document.getElementById("esv-btn").addEventListener("click",function(){
+ var name=clean(document.getElementById("esv-name").value),kurs=clean(document.getElementById("esv-kurs").value),msg=document.getElementById("esv-msg");
+ if(!name){msg.style.color="#b23b2a";msg.textContent="Bitte trage zuerst deinen Namen ein.";return;}
+ var titel=clean((document.querySelector("h1")||{}).textContent||document.title),d=new Date();
+ var pk=document.getElementById("pkt")||document.getElementById("punkte");
+ var datum=d.toLocaleDateString("de-DE")+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+ var t=sammeln(),body="";
+ t.forEach(function(s){body+='<h2>'+esc(s.titel)+'</h2><table><tr><th>Art</th><th>Aufgabe / Bezug</th><th>Meine Eintragung bzw. Rückmeldung</th></tr>';
+  s.e.forEach(function(e){body+='<tr><td>'+esc(e[0])+'</td><td>'+esc(e[1])+'</td><td>'+esc(e[2])+'</td></tr>';});body+='</table>';});
+ if(!body)body='<p>Es wurden noch keine Eintragungen gefunden.</p>';
+ var html='<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ergebnis – '+esc(titel)+'</title><style>body{font-family:Calibri,Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#17223b}h1{font-size:1.4em;margin-bottom:4px}h2{font-size:1.1em;margin:22px 0 6px;color:#1f4e79}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}th{background:#e7f1fb}.kopf{background:#f4f8fc;border:1px solid #9db8d2;border-radius:10px;padding:10px 14px}@media print{body{margin:0}}</style></head><body>'
+  +'<h1>Ergebnis: '+esc(titel)+'</h1><div class="kopf"><b>Name:</b> '+esc(name)+(kurs?' &nbsp;·&nbsp; <b>Klasse/Kurs:</b> '+esc(kurs):'')+'<br><b>Gespeichert am:</b> '+esc(datum)+(pk&&clean(pk.textContent)?'<br><b>Punktestand:</b> '+esc(clean(pk.textContent)):'')+'</div>'+body
+  +'<p style="color:#777;font-size:.85em;margin-top:24px">Automatisch erstellt aus der digitalen Übung. Zum Drucken oder als PDF: Datei öffnen → Drucken.</p></body></html>';
+ var fn=("Ergebnis_"+titel.split(/[:–-]/)[0]+"_"+name+"_"+d.toISOString().slice(0,10)).replace(/[äÄ]/g,"ae").replace(/[öÖ]/g,"oe").replace(/[üÜ]/g,"ue").replace(/ß/g,"ss").replace(/[^A-Za-z0-9_\-]+/g,"_").replace(/_+/g,"_")+".html";
+ var blob=new Blob([html],{type:"text/html"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+ msg.style.color="#2e7d4f";msg.textContent="Gespeichert als „"+fn+"“. Jetzt in IServ hochladen.";});
+})();
+</script>
+<!-- ===== Ende Ergebnis speichern ===== -->
+
+</body>
+</html>
