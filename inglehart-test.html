@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Inglehart-Test</title>
+<style>
+  :root { --blau:#1F4E79; --hell:#EAF2FA; --gruen:#1E7B3A; --rot:#B3261E; --gelb:#C99A06; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; background:#F7F9FC; color:#1b1b1b; line-height:1.45; }
+  header { background:var(--blau); color:#fff; padding:16px 24px; }
+  header h1 { margin:0; font-size:1.4rem; } header p { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+  .punkte { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #dde3ea; padding:8px 24px; font-weight:700; color:var(--blau); }
+  main { max-width:1000px; margin:0 auto; padding:18px 16px 10px; }
+  section.station { background:#fff; border:1px solid #dde3ea; border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  h2 { font-size:1.1rem; color:var(--blau); margin:0 0 6px; } h3 { font-size:1rem; margin:10px 0 6px; color:var(--blau); }
+  .auftrag { background:var(--hell); border-radius:8px; padding:8px 12px; font-size:.95rem; margin-bottom:12px; }
+  .row { display:grid; grid-template-columns:1fr 220px; gap:10px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+  .row .text { font-size:.95rem; }
+  .row select { font:inherit; padding:5px; border-radius:6px; border:1px solid #9fb3c8; }
+  .row.right { background:#E5F4EA; border-color:#7cc38f; } .row.wrong { background:#FBEAEA; border-color:#ec9a93; }
+  .btn { font:inherit; font-weight:700; background:var(--blau); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer; margin-top:6px; }
+  .btn.sek { background:#fff; color:var(--blau); border:1px solid var(--blau); font-weight:600; }
+  .btn:disabled { background:#8aa3bb; cursor:default; }
+  .fb { font-size:.9rem; margin-top:8px; padding:6px 10px; border-radius:6px; background:#F4F6F8; display:none; }
+  .fb.zeigen { display:block; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } .row { grid-template-columns:1fr; } }
+  .panel { border:1px solid #e1e6ec; border-radius:10px; padding:12px 14px; background:#fcfdff; }
+  .ctl { margin-bottom:12px; } .ctl label { display:block; font-weight:600; font-size:.93rem; }
+  .ctl input[type=range] { width:100%; }
+  .ctl .val { font-weight:700; color:var(--blau); }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .seg button { font:inherit; font-size:.9rem; padding:5px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .seg button.gewaehlt { background:var(--blau); color:#fff; border-color:var(--blau); }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
+  .kpi { background:#F4F8FC; border-radius:8px; padding:8px 10px; font-size:.88rem; }
+  .kpi b { display:block; font-size:1.25rem; color:var(--blau); }
+  .ampel { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-weight:600; margin:8px 0; }
+  .ampel .dot { width:22px; height:22px; border-radius:50%; flex:none; }
+  .ampel.g { background:#E5F4EA; } .ampel.g .dot { background:var(--gruen); }
+  .ampel.y { background:#FFF6D6; } .ampel.y .dot { background:#E0A800; }
+  .ampel.r { background:#FBEAEA; } .ampel.r .dot { background:var(--rot); }
+  table.log { border-collapse:collapse; width:100%; font-size:.88rem; margin-top:8px; }
+  table.log td, table.log th { border:1px solid #d5dde6; padding:4px 6px; text-align:left; }
+  table.log th { background:var(--hell); }
+  details { margin:10px 0; } summary { cursor:pointer; color:var(--blau); font-weight:600; }
+  .modell { font-size:.88rem; color:#333; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .presets button { font:inherit; font-size:.85rem; padding:4px 10px; border-radius:20px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .presets button:hover { background:#eef4fa; }
+  .frage { border:1px solid #e1e6ec; border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .frage .q { font-weight:600; margin-bottom:6px; }
+  .wahl { display:flex; flex-direction:column; gap:6px; }
+  .wahl button { font:inherit; font-size:.92rem; padding:6px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; text-align:left; }
+  .wahl button:hover:not(:disabled) { background:#eef4fa; }
+  .wahl button:disabled { cursor:default; opacity:.75; }
+  .wahl button.ok { background:#E5F4EA; border-color:var(--gruen); color:var(--gruen); opacity:1; font-weight:600; }
+  .wahl button.no { background:#FBEAEA; border-color:var(--rot); color:var(--rot); opacity:1; font-weight:600; }
+  .wahl button.loes { border:2px dashed var(--gruen); opacity:1; }
+  footer { max-width:1000px; margin:0 auto; padding:0 16px; font-size:.8rem; color:#666; }
+  svg text { font-family:"Segoe UI", Calibri, Arial, sans-serif; }
+</style><style>
+.ziele{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ziele button{font:inherit;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid #9fb3c8;background:#fff;cursor:pointer;position:relative;min-height:62px}
+.ziele button:hover:not(:disabled){background:#eef4fa}
+.ziele button.gw{background:var(--blau);color:#fff;border-color:var(--blau)}
+.ziele button .rg{display:inline-block;min-width:1.6em;font-weight:700}
+.erg{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#FFF6D6;font-weight:600}
+.erg.zeigen{display:block}
+@media (max-width:760px){.ziele{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header>
+  <h1>Der Inglehart-Test: Materialist oder Postmaterialist?</h1>
+  <p>EF Sozialwissenschaften · Wertewandel und Jugendbilder (Buch S. 16 f.)</p>
+</header>
+<div class="punkte">Punkte: <span id="pkt">0 / 19</span></div>
+<main>
+<section class="station" id="s1">
+  <h2>Station 1: Dein Selbsttest</h2>
+  <div class="auftrag">Klicke zuerst das politische Ziel an, das dir <b>am wichtigsten</b> ist (Rang 1), danach das <b>zweitwichtigste</b> (Rang 2). Es gibt kein richtig oder falsch. <b>Der Test ist anonym:</b> Dein Ergebnis erscheint nur auf deinem Bildschirm, wird nicht gespeichert und nicht übertragen – auch nicht mit „Ergebnis speichern“.</div>
+  <div class="ziele" id="ziele"></div>
+  <button class="btn sek" id="neu" type="button">Neu wählen</button>
+  <div class="erg" id="typ"></div>
+</section>
+<section class="station" id="s2">
+  <h2>Station 2: Quiz zu Inglehart (M1, M2, M5)</h2>
+  <div class="auftrag">Wähle jeweils die richtige Antwort. Du hast pro Frage einen Versuch.</div>
+  <div id="quiz"></div>
+</section>
+<section class="station" id="s3">
+  <h2>Station 3: Mangelhypothese oder Sozialisationshypothese?</h2>
+  <div class="auftrag">Ordne jede Aussage einer der beiden Annahmen Ingleharts zu und klicke dann auf „Prüfen“.</div>
+  <div id="z3"></div>
+  <button class="btn" id="b3" type="button">Prüfen</button>
+  <div class="fb" id="f3"></div>
+</section>
+<section class="station" id="s4">
+  <h2>Station 4: Heinzlmaier oder Gensicke?</h2>
+  <div class="auftrag">Wer vertritt diese Aussage (M6a und M6b)? Ordne zu und prüfe.</div>
+  <div id="z4"></div>
+  <button class="btn" id="b4" type="button">Prüfen</button>
+  <div class="fb" id="f4"></div>
+</section>
+</main>
+<!-- ===== Ergebnis speichern (Download für IServ, keine Datenübertragung) ===== -->
+<style>
+.esv{max-width:980px;margin:28px auto 40px;padding:16px 20px;border:2px dashed #1f4e79;border-radius:14px;background:#f4f8fc;font-family:Calibri,Arial,sans-serif;color:#17223b}
+.esv h3{margin:0 0 6px;font-size:1.15em}
+.esv p{margin:4px 0}
+.esv .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.esv input{font:inherit;padding:7px 10px;border:1px solid #9db8d2;border-radius:8px;min-width:12em}
+.esv button{font:inherit;font-weight:700;background:#1f4e79;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
+.esv small{color:#555}
+.esv .esv-msg{font-weight:700;color:#2e7d4f}
+@media (max-width:600px){.esv{margin:20px 12px}.esv input{min-width:0;width:100%}}
+</style>
+<div class="esv" id="esv">
+<h3>Ergebnis speichern</h3>
+<p>Wenn du fertig bist: Trage deinen Namen ein und speichere dein Ergebnis. Lade die Datei anschließend in IServ bei der Aufgabe hoch.</p>
+<div class="row2">
+<input type="text" id="esv-name" placeholder="Vorname Nachname" aria-label="Name">
+<input type="text" id="esv-kurs" placeholder="Klasse / Kurs" aria-label="Klasse oder Kurs">
+<button type="button" id="esv-btn">Ergebnis speichern</button>
+</div>
+<p class="esv-msg" id="esv-msg"></p>
+<small>Die Datei wird nur auf deinem Gerät gespeichert. Es werden keine Daten verschickt.</small>
+</div>
+<script>
+(function(){
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+function ctxText(el){var c=el.closest(".qq,.card,.karte,.szene,.ampel,.sort,.row,.station,.panel,.task,section,li");if(!c)return"";var q=c.querySelector("b,h3,h4,.sz,.text,p,span");return q?clean(q.textContent).slice(0,220):"";}
+function labelFor(el){if(el.id){var l=document.querySelector('label[for="'+el.id+'"]');if(l)return clean(l.textContent);}var p=el.closest("label,.sl,.slider,.panel,div");if(p){var lb=p.querySelector("label");if(lb)return clean(lb.textContent);return clean(p.textContent).slice(0,120);}return el.id||"Eingabe";}
+function sammeln(){
+ var teile=[],roots=document.querySelectorAll("main section, .station, .panel");
+ if(!roots.length)roots=[document.body];
+ var gesehen=new Set();
+ Array.prototype.forEach.call(roots,function(sec){
+  if(sec.closest("#esv")||sec.id==="s1"||gesehen.has(sec))return;gesehen.add(sec);
+  var h=sec.querySelector("h2,h3"),eintr=[];
+  sec.querySelectorAll('input[type="range"],input[type="number"],input[type="text"],textarea').forEach(function(i){if(i.closest("#esv")||!clean(i.value))return;eintr.push(["Eingabe",labelFor(i),clean(i.value)]);});
+  sec.querySelectorAll("select").forEach(function(s){if(!s.value)return;var r=s.closest(".row");var st=r&&r.classList.contains("right")?" ✔":r&&r.classList.contains("wrong")?" ✘":"";eintr.push(["Zuordnung",ctxText(s),clean(s.value)+st]);});
+  sec.querySelectorAll("button.sel,button.ok,button.no,button.mi,button.gewaehlt,.gewaehlt").forEach(function(b){if(b.closest("#esv,nav"))return;var st=b.classList.contains("ok")?" ✔":b.classList.contains("no")?" ✘":"";eintr.push(["Auswahl",ctxText(b),clean(b.textContent)+st]);});
+  sec.querySelectorAll(".verdict,.fb,.erklaerung,.kpi,.ziel,.kz").forEach(function(v){var t=clean(v.textContent);if(t&&!v.closest("#esv"))eintr.push(["Rückmeldung","",t.slice(0,400)]);});
+  if(eintr.length)teile.push({titel:h?clean(h.textContent):"Abschnitt",e:eintr});
+ });
+ return teile;}
+document.getElementById("esv-btn").addEventListener("click",function(){
+ var name=clean(document.getElementById("esv-name").value),kurs=clean(document.getElementById("esv-kurs").value),msg=document.getElementById("esv-msg");
+ if(!name){msg.style.color="#b23b2a";msg.textContent="Bitte trage zuerst deinen Namen ein.";return;}
+ var titel=clean((document.querySelector("h1")||{}).textContent||document.title),d=new Date();
+ var pk=document.getElementById("pkt")||document.getElementById("punkte");
+ var datum=d.toLocaleDateString("de-DE")+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+ var t=sammeln(),body="";
+ t.forEach(function(s){body+='<h2>'+esc(s.titel)+'</h2><table><tr><th>Art</th><th>Aufgabe / Bezug</th><th>Meine Eintragung bzw. Rückmeldung</th></tr>';
+  s.e.forEach(function(e){body+='<tr><td>'+esc(e[0])+'</td><td>'+esc(e[1])+'</td><td>'+esc(e[2])+'</td></tr>';});body+='</table>';});
+ if(!body)body='<p>Es wurden noch keine Eintragungen gefunden.</p>';
+ var html='<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ergebnis – '+esc(titel)+'</title><style>body{font-family:Calibri,Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#17223b}h1{font-size:1.4em;margin-bottom:4px}h2{font-size:1.1em;margin:22px 0 6px;color:#1f4e79}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd;padding:6px 8px;text-align:left;vertical-align:top;font-size:.95em}th{background:#e7f1fb}.kopf{background:#f4f8fc;border:1px solid #9db8d2;border-radius:10px;padding:10px 14px}@media print{body{margin:0}}</style></head><body>'
+  +'<h1>Ergebnis: '+esc(titel)+'</h1><div class="kopf"><b>Name:</b> '+esc(name)+(kurs?' &nbsp;·&nbsp; <b>Klasse/Kurs:</b> '+esc(kurs):'')+'<br><b>Gespeichert am:</b> '+esc(datum)+(pk&&clean(pk.textContent)?'<br><b>Punktestand:</b> '+esc(clean(pk.textContent)):'')+'</div>'+body
+  +'<p style="color:#777;font-size:.85em;margin-top:24px">Automatisch erstellt aus der digitalen Übung. Zum Drucken oder als PDF: Datei öffnen → Drucken.</p></body></html>';
+ var fn=("Ergebnis_"+titel.split(/[:–-]/)[0]+"_"+name+"_"+d.toISOString().slice(0,10)).replace(/[äÄ]/g,"ae").replace(/[öÖ]/g,"oe").replace(/[üÜ]/g,"ue").replace(/ß/g,"ss").replace(/[^A-Za-z0-9_\-]+/g,"_").replace(/_+/g,"_")+".html";
+ var blob=new Blob([html],{type:"text/html"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+ msg.style.color="#2e7d4f";msg.textContent="Gespeichert als „"+fn+"“. Jetzt in IServ hochladen.";});
+})();
+</script>
+<!-- ===== Ende Ergebnis speichern ===== -->
+
+<footer><p>Items nach dem Inglehart-Index (Inglehart 1977), deutsche Fassung nach bpb, Handwörterbuch des politischen Systems. Die Datei funktioniert offline. Stand: 14.12.2026</p></footer>
+<script>
+function mischen(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var P={q:0,z3:0,z4:0};
+function punkte(){document.getElementById("pkt").textContent=(P.q+P.z3+P.z4)+" / 19";}
+// Station 1
+var ZIELE=[{t:"Aufrechterhaltung von Ruhe und Ordnung in diesem Land",m:true},{t:"Mehr Einfluss der Bürger auf die Entscheidungen der Regierung",m:false},{t:"Kampf gegen steigende Preise",m:true},{t:"Schutz des Rechts auf freie Meinungsäußerung",m:false}];
+var wahl=[];
+function baueZiele(){var box=document.getElementById("ziele");box.innerHTML="";wahl=[];document.getElementById("typ").className="erg";document.getElementById("typ").textContent="";
+ mischen(ZIELE).forEach(function(z){var b=document.createElement("button");b.type="button";b.innerHTML='<span class="rg"></span>'+z.t;b.onclick=function(){if(wahl.length>=2||wahl.indexOf(z)>=0)return;wahl.push(z);b.classList.add("gw");b.querySelector(".rg").textContent=wahl.length+".";if(wahl.length===2)auswerten();};box.appendChild(b);});}
+function auswerten(){var a=wahl[0].m,b=wahl[1].m,t,e;
+ if(a&&b){t="Materialist";e="Du hast zwei materialistische Ziele gewählt: Sicherheit und Stabilität stehen für dich vorn.";}
+ else if(!a&&!b){t="Postmaterialist";e="Du hast zwei postmaterialistische Ziele gewählt: Mitsprache und Freiheit stehen für dich vorn.";}
+ else if(a){t="materialistischer Mischtyp";e="Dein wichtigstes Ziel ist materialistisch, dein zweites postmaterialistisch.";}
+ else{t="postmaterialistischer Mischtyp";e="Dein wichtigstes Ziel ist postmaterialistisch, dein zweites materialistisch.";}
+ var k=document.getElementById("typ");k.textContent="Dein Ergebnis: "+t+". "+e+" Dieses Ergebnis bleibt bei dir.";k.className="erg zeigen";}
+document.getElementById("neu").onclick=baueZiele;baueZiele();
+// Station 2
+var QUIZ=[
+ {q:"Welche zwei Ziele gelten im Inglehart-Index als postmaterialistisch?",a:["Mehr Bürgereinfluss und Schutz der freien Meinungsäußerung","Ruhe und Ordnung und Schutz der freien Meinungsäußerung","Kampf gegen steigende Preise und mehr Bürgereinfluss","Ruhe und Ordnung und Kampf gegen steigende Preise"],e:"Mitsprache und Meinungsfreiheit stehen für Selbstverwirklichung, Ordnung und Preisstabilität für materielle Sicherheit."},
+ {q:"Was besagt die Sozialisationshypothese?",a:["Grundwerte entstehen in der Jugend und bleiben danach weitgehend stabil.","Grundwerte ändern sich mit jeder neuen Wirtschaftslage im Erwachsenenalter.","Menschen schätzen vor allem das, was in ihrer Umwelt im Überfluss vorhanden ist.","Grundwerte werden vor allem durch die Medien des Erwachsenenalters geprägt."],e:"Die „formative Periode“ der Jugend prägt die Werte – „einmal Materialist, immer Materialist“."},
+ {q:"Jemand wählt auf Rang 1 „Ruhe und Ordnung“ und auf Rang 2 „Meinungsfreiheit“. Zu welchem Typ gehört er?",a:["zum materialistischen Mischtyp","zum postmaterialistischen Mischtyp","zum Typ des reinen Materialisten","zum Typ des reinen Postmaterialisten"],e:"Rang 1 materialistisch, Rang 2 postmaterialistisch ergibt den materialistischen Mischtyp."},
+ {q:"Was zeigte sich nach M2 in Deutschland seit den 1980er-Jahren?",a:["Die Materialisten wurden weniger, die Postmaterialisten stagnieren.","Die Postmaterialisten wurden stetig mehr, die Materialisten auch.","Die Materialisten nahmen zu, die Postmaterialisten verschwanden.","Beide Gruppen blieben seit den 1970er-Jahren völlig unverändert."],e:"Ingleharts Prognose trat nur zum Teil ein; stattdessen wuchs der Mischtyp."},
+ {q:"Warum gilt das Ziel „Kampf gegen steigende Preise“ als Schwachstelle des Tests?",a:["Seine Wichtigkeit hängt stark von der aktuellen Inflation ab.","Es wird in deutschen Umfragen seit Jahren nicht mehr abgefragt.","Es lässt sich keinem der beiden Wertetypen eindeutig zuordnen.","Es wird von jüngeren Befragten grundsätzlich missverstanden."],e:"Bei hoher Inflation wie 2022/23 wählen es mehr Menschen – unabhängig von ihren Grundwerten."}];
+var qbox=document.getElementById("quiz");
+mischen(QUIZ).forEach(function(f){var d=document.createElement("div");d.className="frage";d.innerHTML='<div class="q">'+f.q+'</div><div class="wahl"></div><div class="fb"></div>';
+ var w=d.querySelector(".wahl"),fb=d.querySelector(".fb"),btns=[];
+ mischen(f.a.map(function(t,i){return{t:t,ok:i===0};})).forEach(function(o){var b=document.createElement("button");b.type="button";b.textContent=o.t;b._ok=o.ok;btns.push(b);
+  b.onclick=function(){btns.forEach(function(x){x.disabled=true;if(x._ok&&x!==b)x.classList.add("loes");});b.classList.add(o.ok?"ok":"no");if(o.ok){P.q++;punkte();}
+   fb.textContent=(o.ok?"Richtig. ":"Nicht ganz. ")+f.e;fb.classList.add("zeigen");};w.appendChild(b);});
+ qbox.appendChild(d);});
+// Zuordnungen
+function zuordnung(id,daten,opts,key,btn,fbid){var box=document.getElementById(id),rows=[];
+ mischen(daten).forEach(function(z){var r=document.createElement("div");r.className="row";var s='<select><option value="">– bitte wählen –</option>'+opts.map(function(o){return'<option>'+o+'</option>';}).join("")+'</select>';
+  r.innerHTML='<div class="text">'+z.t+'</div>'+s;r._k=z.k;rows.push(r);box.appendChild(r);});
+ document.getElementById(btn).onclick=function(){var n=0;rows.forEach(function(r){var v=r.querySelector("select").value;r.classList.remove("right","wrong");if(!v)return;if(v===r._k){n++;r.classList.add("right");}else r.classList.add("wrong");});
+  P[key]=n;punkte();var f=document.getElementById(fbid);f.textContent=n+" von "+rows.length+" richtig."+(n<rows.length?" Korrigiere die rot markierten Aussagen und prüfe erneut.":" Sehr gut!");f.classList.add("zeigen");};}
+zuordnung("z3",[
+ {t:"Wer in Armut aufwächst, strebt zuerst nach materieller Sicherheit.",k:"Mangelhypothese"},
+ {t:"Was in der Umwelt knapp ist, wird besonders hoch geschätzt.",k:"Mangelhypothese"},
+ {t:"Die Generation des Wiederaufbaus legte großen Wert auf Besitz und Versorgung.",k:"Mangelhypothese"},
+ {t:"Einmal Materialist, immer Materialist.",k:"Sozialisationshypothese"},
+ {t:"Grundwerte werden in der „formativen Periode“ der Jugend geprägt.",k:"Sozialisationshypothese"},
+ {t:"Wertewandel vollzieht sich langsam über die Abfolge der Generationen.",k:"Sozialisationshypothese"}],["Mangelhypothese","Sozialisationshypothese"],"z3","b3","f3");
+zuordnung("z4",[
+ {t:"Die junge Generation ist angepasst und will vor allem mitmachen.",k:"Heinzlmaier"},
+ {t:"Junge Menschen sind brave, ausbeutbare Konsumenten.",k:"Heinzlmaier"},
+ {t:"Kommerzialisierung und Arbeitsmarkt formen die heutige Jugend.",k:"Heinzlmaier"},
+ {t:"Die Strebsamen prägen heute das vorherrschende Bild der Jugend.",k:"Heinzlmaier"},
+ {t:"Jugendliche verbinden Leistung mit Spaß.",k:"Gensicke"},
+ {t:"Der Optimismus der Jugendlichen hat ein solides Fundament.",k:"Gensicke"},
+ {t:"Weil Jugendliche weniger geworden sind, werden sie umworben.",k:"Gensicke"},
+ {t:"Alkohol und Computerspiele als Ablenkung sind vor allem schichtspezifisch.",k:"Gensicke"}],["Heinzlmaier","Gensicke"],"z4","b4","f4");
+</script>
+</body>
+</html>
