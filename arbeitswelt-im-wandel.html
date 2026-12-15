@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbeitswelt im Wandel</title>
+<style>
+  :root { --blau:#1F4E79; --hell:#EAF2FA; --gruen:#1E7B3A; --rot:#B3261E; --gelb:#C99A06; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; background:#F7F9FC; color:#1b1b1b; line-height:1.45; }
+  header { background:var(--blau); color:#fff; padding:16px 24px; }
+  header h1 { margin:0; font-size:1.4rem; } header p { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+  .punkte { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #dde3ea; padding:8px 24px; font-weight:700; color:var(--blau); }
+  main { max-width:1000px; margin:0 auto; padding:18px 16px 10px; }
+  section.station { background:#fff; border:1px solid #dde3ea; border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  h2 { font-size:1.1rem; color:var(--blau); margin:0 0 6px; } h3 { font-size:1rem; margin:10px 0 6px; color:var(--blau); }
+  .auftrag { background:var(--hell); border-radius:8px; padding:8px 12px; font-size:.95rem; margin-bottom:12px; }
+  .row { display:grid; grid-template-columns:1fr 220px; gap:10px; align-items:center; padding:7px 10px; border:1px solid #e1e6ec; border-radius:8px; margin-bottom:6px; }
+  .row .text { font-size:.95rem; }
+  .row select { font:inherit; padding:5px; border-radius:6px; border:1px solid #9fb3c8; }
+  .row.right { background:#E5F4EA; border-color:#7cc38f; } .row.wrong { background:#FBEAEA; border-color:#ec9a93; }
+  .btn { font:inherit; font-weight:700; background:var(--blau); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer; margin-top:6px; }
+  .btn.sek { background:#fff; color:var(--blau); border:1px solid var(--blau); font-weight:600; }
+  .btn:disabled { background:#8aa3bb; cursor:default; }
+  .fb { font-size:.9rem; margin-top:8px; padding:6px 10px; border-radius:6px; background:#F4F6F8; display:none; }
+  .fb.zeigen { display:block; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } .row { grid-template-columns:1fr; } }
+  .panel { border:1px solid #e1e6ec; border-radius:10px; padding:12px 14px; background:#fcfdff; }
+  .ctl { margin-bottom:12px; } .ctl label { display:block; font-weight:600; font-size:.93rem; }
+  .ctl input[type=range] { width:100%; }
+  .ctl .val { font-weight:700; color:var(--blau); }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .seg button { font:inherit; font-size:.9rem; padding:5px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .seg button.gewaehlt { background:var(--blau); color:#fff; border-color:var(--blau); }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
+  .kpi { background:#F4F8FC; border-radius:8px; padding:8px 10px; font-size:.88rem; }
+  .kpi b { display:block; font-size:1.25rem; color:var(--blau); }
+  .ampel { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-weight:600; margin:8px 0; }
+  .ampel .dot { width:22px; height:22px; border-radius:50%; flex:none; }
+  .ampel.g { background:#E5F4EA; } .ampel.g .dot { background:var(--gruen); }
+  .ampel.y { background:#FFF6D6; } .ampel.y .dot { background:#E0A800; }
+  .ampel.r { background:#FBEAEA; } .ampel.r .dot { background:var(--rot); }
+  table.log { border-collapse:collapse; width:100%; font-size:.88rem; margin-top:8px; }
+  table.log td, table.log th { border:1px solid #d5dde6; padding:4px 6px; text-align:left; }
+  table.log th { background:var(--hell); }
+  details { margin:10px 0; } summary { cursor:pointer; color:var(--blau); font-weight:600; }
+  .modell { font-size:.88rem; color:#333; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .presets button { font:inherit; font-size:.85rem; padding:4px 10px; border-radius:20px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; }
+  .presets button:hover { background:#eef4fa; }
+  .frage { border:1px solid #e1e6ec; border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .frage .q { font-weight:600; margin-bottom:6px; }
+  .wahl { display:flex; flex-direction:column; gap:6px; }
+  .wahl button { font:inherit; font-size:.92rem; padding:6px 12px; border-radius:8px; border:1px solid #9fb3c8; background:#fff; cursor:pointer; text-align:left; }
+  .wahl button:hover:not(:disabled) { background:#eef4fa; }
+  .wahl button:disabled { cursor:default; opacity:.75; }
+  .wahl button.ok { background:#E5F4EA; border-color:var(--gruen); color:var(--gruen); opacity:1; font-weight:600; }
+  .wahl button.no { background:#FBEAEA; border-color:var(--rot); color:var(--rot); opacity:1; font-weight:600; }
+  .wahl button.loes { border:2px dashed var(--gruen); opacity:1; }
+  footer { max-width:1000px; margin:0 auto; padding:0 16px; font-size:.8rem; color:#666; }
+  svg text { font-family:"Segoe UI", Calibri, Arial, sans-serif; }
+</style></head><body>
+<header><h1>Arbeitswelt im Wandel</h1><p>Klasse 10 Politik · Unternehmensbereiche, Wirtschaftssektoren und KI – Selbstkontrolle zum Arbeitsblatt</p></header>
+<div class="punkte">Punkte: <span id="pkt">0 / 27</span></div>
+<main>
+<section class="station" id="s1"><h2>Station 1: Welche Abteilung ist das?</h2><div class="auftrag">Ordne jede Aufgabe der passenden Abteilung zu (M2). Jede Abteilung passt genau einmal.</div><div id="z1"></div><button class="btn" id="b1" type="button">Prüfen</button><div class="fb" id="f1"></div></section>
+<section class="station" id="s2"><h2>Station 2: Arbeitsteilung – Vorteil oder Nachteil?</h2><div class="auftrag">Ist die Aussage ein Vorteil oder ein Nachteil der Arbeitsteilung?</div><div id="z2"></div><button class="btn" id="b2" type="button">Prüfen</button><div class="fb" id="f2"></div></section>
+<section class="station" id="s3"><h2>Station 3: Welcher Sektor?</h2><div class="auftrag">Ordne die Berufe den vier Sektoren zu (M3). In jeden Sektor gehören genau zwei Berufe.</div><div id="z3"></div><button class="btn" id="b3" type="button">Prüfen</button><div class="fb" id="f3"></div></section>
+<section class="station" id="s4"><h2>Station 4: Quiz zu Sektoren und KI (M4 bis M6)</h2><div class="auftrag">Wähle jeweils die richtige Antwort. Du hast pro Frage einen Versuch.</div><div id="quiz"></div></section>
+</main>
+<footer><p>Daten: Statistisches Bundesamt (Stand 30.09.2026); IAB-Kurzbericht 5/2024. Die Datei funktioniert offline. Stand: 15.12.2026</p></footer>
+<script>
+var D={"abt": [["plant Werbung und besucht Händler, um Bestellungen aufzunehmen", "Vertrieb"], ["stellt die Waren mit Maschinen in großer Stückzahl her", "Produktion"], ["prüft mit Zahlen und Statistiken, ob die Ziele erreicht werden", "Controlling"], ["schreibt Stellenanzeigen und organisiert Fortbildungen", "Personalabteilung"], ["legt die Ziele fest und trifft die wichtigsten Entscheidungen", "Geschäftsleitung"], ["schreibt Rechnungen, Mahnungen und führt die Buchhaltung", "Verwaltung"], ["erfindet neue Produkte und verbessert die Arbeitsabläufe", "Entwicklungsabteilung"]], "sek": [["Imker", "primär"], ["Holzfäller", "primär"], ["Schreiner", "sekundär"], ["Dachdecker", "sekundär"], ["Friseur", "tertiär"], ["Zahnarzt", "tertiär"], ["KI-Entwickler", "quartär"], ["Marktforscher", "quartär"]], "vn": [["Durch ständige Übung werden Beschäftigte schneller.", "Vorteil"], ["Das Fachwissen wächst, Fehler werden seltener.", "Vorteil"], ["Jeder weiß genau, wofür er zuständig ist.", "Vorteil"], ["Die Arbeit wird für viele eintönig.", "Nachteil"], ["Fällt eine Abteilung aus, stockt der ganze Betrieb.", "Nachteil"], ["Die Abteilungen müssen sich ständig abstimmen.", "Nachteil"]], "quiz": [{"q": "Wie hat sich der Anteil der Erwerbstätigen im tertiären Sektor seit 1960 entwickelt (M4)?", "a": ["Er ist von etwa 38 auf etwa 76 Prozent gestiegen.", "Er ist von etwa 48 auf etwa 23 Prozent gesunken.", "Er ist von etwa 14 auf etwa 1 Prozent gesunken.", "Er ist seit 1960 fast unverändert geblieben."], "e": "Heute arbeiten drei von vier Erwerbstätigen bei Dienstleistungen."}, {"q": "Was besagt die Drei-Sektoren-Hypothese von Jean Fourastié?", "a": ["Arbeit wandert von der Landwirtschaft über die Industrie zu Dienstleistungen.", "Arbeit wandert von den Dienstleistungen über die Industrie zur Landwirtschaft.", "Alle drei Sektoren wachsen in modernen Volkswirtschaften gleich schnell.", "Die Industrie bleibt auf Dauer der größte Sektor jeder Volkswirtschaft."], "e": "Maschinen ersetzen Arbeit zuerst auf dem Feld, dann in der Fabrik."}, {"q": "Wozu zählt das Statistische Bundesamt den quartären Sektor (Information, Wissen)?", "a": ["zum tertiären Sektor, also zu den Dienstleistungen", "zum sekundären Sektor, also zum produzierenden Gewerbe", "zum primären Sektor, also zur Urproduktion", "zu keinem Sektor, er wird gar nicht erfasst"], "e": "In der Statistik gibt es nur drei Sektoren; IT, Forschung und Beratung sind Dienstleistungen."}, {"q": "Was bedeutet ein hohes Substituierbarkeitspotenzial eines Berufs?", "a": ["Mehr als 70 Prozent seiner Tätigkeiten könnten schon heute Computer erledigen.", "Mehr als 70 Prozent der Beschäftigten werden in diesem Beruf bald entlassen.", "Mehr als 70 Prozent der Beschäftigten arbeiten in diesem Beruf am Computer.", "Mehr als 70 Prozent der Unternehmen setzen in diesem Beruf schon KI ein."], "e": "Es geht um Tätigkeiten, nicht um Arbeitsplätze – ein Beruf verschwindet dadurch nicht automatisch."}, {"q": "Bei welcher Gruppe ist der Anteil ersetzbarer Tätigkeiten von 2019 bis 2022 am stärksten gestiegen (M6)?", "a": ["bei Experten mit Hochschulabschluss", "bei Helfern ohne Berufsausbildung", "bei Fachkräften mit Berufsausbildung", "bei Spezialisten wie Meistern oder Technikern"], "e": "Vor allem durch generative KI stieg der Wert bei Experten um rund 10 Prozentpunkte."}, {"q": "Welche Aussage trifft die Karikatur zur KI (M5) am besten?", "a": ["KI spart Arbeit ein, schafft aber neue Arbeit, weil man sie kontrollieren muss.", "KI hat alle Abteilungen ersetzt, sodass nur noch Tiere im Büro übrig sind.", "KI arbeitet fehlerfrei, deshalb braucht man im Büro keine Kontrolle mehr.", "KI wird in Büros kaum genutzt, weil die Beschäftigten sie ablehnen."], "e": "Die alte Abteilung ist leer – dafür arbeiten jetzt viele Menschen daran, die KI zu überprüfen."}]};
+function mischen(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var P={};function punkte(){var s=0;for(var k in P)s+=P[k];document.getElementById("pkt").textContent=s+" / 27";}
+function zuord(nr,items,opts){var box=document.getElementById("z"+nr),rows=[];
+ mischen(items).forEach(function(it){var r=document.createElement("div");r.className="row";
+  r.innerHTML='<div class="text">'+it[0]+'</div><select><option value="">– bitte wählen –</option>'+opts.map(function(o){return'<option>'+o+'</option>';}).join("")+'</select>';r._k=it[1];rows.push(r);box.appendChild(r);});
+ document.getElementById("b"+nr).onclick=function(){var n=0;rows.forEach(function(r){var v=r.querySelector("select").value;r.classList.remove("right","wrong");if(!v)return;if(v===r._k){n++;r.classList.add("right");}else r.classList.add("wrong");});
+  P[nr]=n;punkte();var f=document.getElementById("f"+nr);f.textContent=n+" von "+rows.length+" richtig."+(n<rows.length?" Korrigiere die rot markierten Zeilen und prüfe erneut.":" Sehr gut!");f.classList.add("zeigen");};}
+zuord(1,D.abt,mischen(D.abt.map(function(x){return x[1];})));
+zuord(2,D.vn,["Vorteil","Nachteil"]);
+zuord(3,D.sek,["primär","sekundär","tertiär","quartär"]);
+(function(){var box=document.getElementById("quiz");P.q=0;
+ mischen(D.quiz).forEach(function(f){var d=document.createElement("div");d.className="frage";d.innerHTML='<div class="q">'+f.q+'</div><div class="wahl"></div><div class="fb"></div>';
+  var w=d.querySelector(".wahl"),fb=d.querySelector(".fb"),bs=[];
+  mischen(f.a.map(function(t,i){return{t:t,ok:i===0};})).forEach(function(o){var b=document.createElement("button");b.type="button";b.textContent=o.t;b._ok=o.ok;bs.push(b);
+   b.onclick=function(){bs.forEach(function(x){x.disabled=true;if(x._ok&&x!==b)x.classList.add("loes");});b.classList.add(o.ok?"ok":"no");if(o.ok){P.q++;punkte();}fb.textContent=(o.ok?"Richtig. ":"Nicht ganz. ")+f.e;fb.classList.add("zeigen");};w.appendChild(b);});
+  box.appendChild(d);});})();
+</script></body></html>
